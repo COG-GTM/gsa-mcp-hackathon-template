@@ -57,6 +57,8 @@ uv run ruff check .
 
 Tests run offline against responses recorded from the live API (`tests/fixtures/`).
 
+The hostile-input suite is in `tests/redteam/`. See [red-team.md](red-team.md) for what it checks, what is open, and how to add a case.
+
 ## Layout
 
 ```

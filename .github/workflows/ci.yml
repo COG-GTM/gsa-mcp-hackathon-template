@@ -5,6 +5,11 @@ on:
     branches: [main, tier2-scorecard]
   pull_request:
     branches: [main, tier2-scorecard]
+  # Red teaming is continuous: run the hostile-input suite every week even
+  # when nothing was pushed, and on demand.
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
 
 jobs:
   test:
@@ -30,4 +35,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Run tests
-        run: uv run pytest tests/ -v
+        run: uv run pytest tests/ -v --ignore=tests/redteam
+
+      - name: Hostile-input suite (red team)
+        run: uv run pytest tests/redteam -v -rxX

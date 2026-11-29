@@ -143,6 +143,6 @@ async def test_get_dataset_accepts_a_list_of_contacts(catalog):
     result = await call(
         "datagov_get_dataset", {"dataset": "transportation-satellite-accounts-table"}
     )
-    assert (
-        result.structured_content["slug"] == "transportation-satellite-accounts-table"
-    )
+    data = result.structured_content
+    assert data["contact_name"] == "Bureau of Transportation Statistics"
+    assert data["contact_email"] == "bts@dot.gov"

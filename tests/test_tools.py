@@ -13,10 +13,15 @@ async def call(tool: str, arguments: dict) -> dict:
     return result.data
 
 
+async def call_data(tool: str, arguments: dict) -> dict:
+    """Call a tool and return what is inside the untrusted-data envelope."""
+    return (await call(tool, arguments))["data"]
+
+
 async def test_search_schools_returns_shaped_results(scorecard_api):
     scorecard_api.add("search_georgetown")
 
-    result = await call(
+    result = await call_data(
         "scorecard_search_schools", {"name": "Georgetown", "per_page": 2}
     )
 
@@ -35,7 +40,7 @@ async def test_search_schools_returns_shaped_results(scorecard_api):
 async def test_search_schools_sends_state_filter(scorecard_api):
     scorecard_api.add("search_georgetown_dc")
 
-    result = await call(
+    result = await call_data(
         "scorecard_search_schools", {"name": "Georgetown", "state": "DC"}
     )
 
@@ -49,7 +54,7 @@ async def test_search_schools_sends_state_filter(scorecard_api):
 async def test_get_school_returns_details(scorecard_api):
     scorecard_api.add("school_131496")
 
-    result = await call("scorecard_get_school", {"school_id": "131496"})
+    result = await call_data("scorecard_get_school", {"school_id": "131496"})
 
     assert result["name"] == "Georgetown University"
     assert result["ownership"] == "private nonprofit"
@@ -64,3 +69,26 @@ async def test_upstream_error_is_returned_as_error(scorecard_api):
     result = await call("scorecard_get_school", {"school_id": "131496"})
 
     assert result == {"error": "Upstream service returned status 403."}
+
+
+async def test_get_school_fields_builds_the_request_server_side(scorecard_api):
+    scorecard_api.add("fields_131496")
+
+    result = await call_data(
+        "scorecard_get_school_fields",
+        {"school_id": 131496, "fields": ["net_price", "median_debt"]},
+    )
+
+    request = scorecard_api.requests[0]
+    assert request.url.host == "api.data.gov"
+    assert request.url.params["id"] == "131496"
+    assert request.url.params["fields"] == (
+        "id,school.name,latest.cost.avg_net_price.overall,"
+        "latest.aid.median_debt.completers.overall"
+    )
+    assert result == {
+        "id": 131496,
+        "name": "Georgetown University",
+        "net_price": 33661,
+        "median_debt": 14746,
+    }

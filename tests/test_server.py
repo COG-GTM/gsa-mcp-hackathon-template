@@ -56,5 +56,5 @@ async def test_tools_are_discoverable():
     assert {t.name for t in tools} == {
         "scorecard_search_schools",
         "scorecard_get_school",
-        "scorecard_fetch_url",
+        "scorecard_get_school_fields",
     }

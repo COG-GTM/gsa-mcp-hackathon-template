@@ -6,11 +6,16 @@
     "url": "https://github.com/COG-GTM/gsa-mcp-hackathon-template",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://scorecard-mcp-server.app.cloud.gov/mcp"
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "toolDefinitionsDigest": "sha256:9c9a2c581f9fe67a0f6a73044e4f2f73ac240939a03f807b163499fb430e3aa0"
+    }
+  }
 }

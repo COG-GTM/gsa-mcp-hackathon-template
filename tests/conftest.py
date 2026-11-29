@@ -41,6 +41,8 @@ def _route(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=load_fixture("dataset_ca_broadband_map.json"))
     if path.startswith("dataset/"):
         return httpx.Response(404, json=load_fixture("dataset_not_found.json"))
+    if path == "opensearch/health":
+        return httpx.Response(200, json=load_fixture("opensearch_health.json"))
     if path == "organizations":
         return httpx.Response(200, json=load_fixture("organizations.json"))
     return httpx.Response(404, json={"message": "Not Found"})

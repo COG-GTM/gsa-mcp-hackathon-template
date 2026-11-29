@@ -43,6 +43,11 @@ register_resources(mcp)
 register_routes(mcp)
 
 
+# Stateless: no session is created and nothing about a client is kept in this
+# process, so any replica can answer any request.
+HTTP_OPTIONS = {"stateless_http": True}
+
+
 def main() -> None:
     """Start the server, choosing a transport based on the environment.
 
@@ -57,12 +62,15 @@ def main() -> None:
     platform_port = os.getenv("DATABRICKS_APP_PORT") or os.getenv("PORT")
 
     if platform_port:
-        mcp.run(transport="http", host="0.0.0.0", port=int(platform_port))
+        mcp.run(
+            transport="http", host="0.0.0.0", port=int(platform_port), **HTTP_OPTIONS
+        )
     elif settings.mcp_transport == "streamable-http":
         mcp.run(
             transport="streamable-http",
             host=settings.mcp_host,
             port=settings.mcp_port,
+            **HTTP_OPTIONS,
         )
     else:
         mcp.run(transport="stdio")

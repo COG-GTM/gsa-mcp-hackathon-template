@@ -15,7 +15,7 @@ applications:
       - python_buildpack
     command: PYTHONPATH=src python -m datagov_catalog_mcp.app
     health-check-type: http
-    health-check-http-endpoint: /health
+    health-check-http-endpoint: /live
     env:
       PYTHONUNBUFFERED: 1
     routes:

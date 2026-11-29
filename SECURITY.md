@@ -1,48 +1,31 @@
-# Security Policy
+# Security policy
 
-As a U.S. Government agency, the General Services Administration (GSA) takes seriously our responsibility to protect the public's information, including financial and personal information, from unwarranted disclosure.
+## Report a vulnerability
 
-Software developed by the U.S. General Services Administration (GSA) is subject to the GSA Vulnerability Disclosure Policy.
+Use GitHub private vulnerability reporting for this repository:
 
-Please consult our policy for:
+https://github.com/COG-GTM/gsa-mcp-hackathon-template/security/advisories/new
 
-How to submit a report if you believe you have discovered a vulnerability.
-GSA's coordinated disclosure policy.
-Information on how you may conduct security research on GSA developed software and systems.
-Important legal and policy guidelines.
+The report goes to the repository maintainers and is not public. Do not open a public issue for a vulnerability.
 
-## Supported Versions
+Please include the version (from `/version` or `server.json`), what you sent, and what came back.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+What to expect:
 
-| Version (Branch) | Supported          |
-| ------- | ------------------ |
-| main   | :white_check_mark: |
-| other  | :x:
+- An acknowledgement within 3 business days.
+- An assessment, and a fix date if we confirm the problem, within 10 business days.
+- Credit in the release notes if you want it.
 
-## Security Researchers
+Please do not run tests that degrade the service, and do not use a flaw to reach data beyond what is needed to show it exists.
 
-Security researchers shall:
+## Supported versions
 
-- Make every effort to avoid privacy violations, degradation of user experience, disruption to production systems, and destruction or manipulation of data.
-- Only use exploits to the extent necessary to confirm a vulnerability. Do not use an exploit to compromise or exfiltrate data, establish command line access and/or persistence, or use the exploit to "pivot" to other systems. Once you've established that a vulnerability exists, or encountered any of the sensitive data outlined above, you must stop your test and notify us immediately.
-- Keep confidential any information about discovered vulnerabilities for up to 90 calendar days after you have notified GSA. For details, please review Coordinated Disclosure.
+| Version | Supported |
+|---------|-----------|
+| 0.1.x | Yes |
 
-## Hackathon note
+## What this server handles
 
-MCP servers built from this template expose their `/mcp` endpoint **without authentication** by default (matching the public-data pilot posture). This is acceptable for a hackathon over public data. Before any non-hackathon use, front the endpoint with authentication and review your agency's ATO requirements. Never commit secrets — keep API keys in environment variables / `.env` (git-ignored), not in source.
-
-The starter HTTP helper uses a fixed API origin, rejects absolute or escaping paths,
-disables redirects and environment proxies, and sanitizes upstream failures. Do not
-replace its relative path with a tool-supplied URL. If a tool must fetch arbitrary
-URLs, require exact destination allowlists, connection-time validation of every
-resolved IPv4/IPv6 address, validation at every redirect hop, credential stripping
-across origins, and network-level egress controls. A DNS lookup followed by a normal
-hostname request is vulnerable to DNS rebinding.
-
-Treat all tool arguments, retrieved content, and agent-to-agent messages as
-untrusted. Do not include upstream response bodies, headers, full URLs, query
-strings, stack traces, credentials, names, SSNs, dates of birth, addresses, or other
-sensitive values in MCP errors or logs. Use structured logs with explicitly
-allowlisted fields and define retention and access controls before processing PII.
+- Public data only. It reads the Data.gov catalog and holds no credentials.
+- The `/mcp` endpoint has no authentication of its own. It is meant to run with no public route, behind a gateway that authenticates callers. See [deploy/gateway/README.md](deploy/gateway/README.md).
+- Outbound requests go to one fixed origin, `catalog.data.gov`. Redirects and environment proxies are off, and upstream failures are reduced to a short message before they reach a client.

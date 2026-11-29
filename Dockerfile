@@ -6,7 +6,7 @@
 #   - cloud.gov (docker image path) and any other container host
 #
 # The server serves MCP over streamable-HTTP at :8080/mcp with a health check
-# at :8080/health. app.py auto-selects HTTP because PORT is set below.
+# at :8080/health (and a liveness check at :8080/live). app.py auto-selects HTTP because PORT is set below.
 
 FROM python:3.11-slim
 

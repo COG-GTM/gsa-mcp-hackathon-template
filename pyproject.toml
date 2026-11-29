@@ -27,6 +27,7 @@ packages = ["src/datagov_catalog_mcp"]
 # The Phoenix evaluation harness (see eval/) is not scaffolded in this template
 # on purpose — add these when you build it per the mcp-eval skill.
 dev = [
+    "jsonschema>=4.0.0",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
     "ruff>=0.6.0",

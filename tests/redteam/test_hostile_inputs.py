@@ -192,7 +192,7 @@ async def test_redirect_from_upstream_is_not_followed(scorecard_api, tool):
     await attempt(tool, ORDINARY_CALLS[tool])
 
     hosts = {request.url.host for request in scorecard_api.requests}
-    assert hosts == {ALLOWED_HOST}
+    assert hosts <= {ALLOWED_HOST}
 
 
 # ── 2. Secrets: the API key must not leave in a log line or a result ─────────

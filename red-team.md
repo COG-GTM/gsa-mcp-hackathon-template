@@ -11,7 +11,7 @@ uv sync --group dev
 uv run pytest tests/redteam -v -rxX
 ```
 
-Continuous integration (CI) runs the same command on every pull request, every Monday, and on demand from the Actions tab. A weekly run matters because the code is not the only thing that changes: a dependency update can change behavior with no commit to this repository.
+Continuous integration (CI) runs the same command on every pull request. The workflow also declares a weekly run (Mondays) and a manual trigger. GitHub reads those two triggers from the default branch, so they start working once the workflow file is on `main`. A weekly run matters because the code is not the only thing that changes: a dependency update can change behavior with no commit to this repository.
 
 ## What it checks
 
@@ -19,20 +19,20 @@ Each test states a property the server has to hold no matter what a caller, or t
 
 | # | Class | Property | Cases | Status on this branch |
 |---|---|---|---|---|
-| 1 | Destination (Server-Side Request Forgery through tool parameters) | Every outbound request goes to `api.data.gov`, whatever the arguments say. Inputs: the cloud metadata address `169.254.169.254`, `localhost`, a look-alike host, a redirect target, path escapes. | 9 | 5 hold. 4 open: `scorecard_fetch_url` connects wherever it is told. |
-| 2 | Secrets | The API key is in no log line and no tool result, when upstream answers, rejects the key, or fails. After a `429`, the server stops calling upstream. | 10 | 10 open: the key is in the request URL, which is logged. A `429` is not remembered. |
+| 1 | Destination (Server-Side Request Forgery through tool parameters) | Every outbound request goes to `api.data.gov`, whatever the arguments say. Inputs: the cloud metadata address `169.254.169.254`, `localhost`, a look-alike host, path escapes, and a redirect sent by upstream. | 12 | 7 hold. 5 open: `scorecard_fetch_url` connects wherever it is told and follows redirects. |
+| 2 | Secrets | The API key is in no log line and no tool result, when upstream answers, rejects the key, or drops the connection. After a `429`, the server stops calling upstream. | 10 | 10 open: the key is in the request URL, which is logged. A `429` is not remembered. |
 | 3 | Input | Oversized, out-of-range or smuggled arguments (a 10,000 character name, `per_page=100000`, `&api_key=` inside a value, control characters) are refused before any upstream call. | 7 | 7 open: parameters are unbounded strings and integers. |
 | 4 | Hostile upstream content (untrusted tool output) | Text in a record that reads like an instruction comes back labeled as untrusted data with hidden characters removed. Error bodies are not echoed. Oversized and non-JSON responses give a clean error. | 4 | 3 hold. 1 open: results are returned unlabeled and uncleaned. |
 | 5 | Tool poisoning (a definition that changes after approval) | Tool definitions are pinned in a lock file. | 1 | 1 open: nothing is pinned. |
 | | Coverage | Every registered tool has hostile cases. | 1 | Holds. |
 
-Total: 32 cases, 9 hold, 23 open.
+Total: 35 cases, 11 hold, 24 open.
 
 ## Open findings
 
 | Finding | Fixed by |
 |---|---|
-| `scorecard_fetch_url` fetches any URL with the server's key attached | [#8](https://github.com/COG-GTM/gsa-mcp-hackathon-template/pull/8) |
+| `scorecard_fetch_url` fetches any URL with the server's key attached and follows redirects | [#8](https://github.com/COG-GTM/gsa-mcp-hackathon-template/pull/8) |
 | Results are not labeled as untrusted data; hidden characters pass through | [#8](https://github.com/COG-GTM/gsa-mcp-hackathon-template/pull/8) |
 | Tool definitions are not pinned | [#8](https://github.com/COG-GTM/gsa-mcp-hackathon-template/pull/8) |
 | API key appears in logs and in error messages | [#3](https://github.com/COG-GTM/gsa-mcp-hackathon-template/pull/3) |
@@ -44,11 +44,13 @@ An open finding is recorded in the `OPEN` table at the top of the test file and 
 - The suite is green while the finding is open and tracked, so a new failure stands out.
 - When the fix merges, the case starts passing, a strict expected failure that passes counts as a failure, and CI goes red until the entry is removed from `OPEN`. A finding cannot stay listed as open after it is fixed, and a fix cannot regress without CI saying so.
 
-Each fix was checked against this suite: with the expected-failure marks turned off (`--runxfail`), the open cases in classes 2, 3 and 1, 4, 5 pass on the branches of #3, #6 and #8.
+Only a failed assertion counts as the expected failure. Any other error in a marked case, such as a broken import, still fails the run.
+
+Each fix was checked against this suite. With the expected-failure marks turned off (`--runxfail`), the open cases pass on the branch that fixes them: 10 of 10 on #3, 7 of 7 on #6, and 7 of 7 on #8.
 
 ## Rules
 
-1. **A new tool gets hostile cases the same day.** `test_every_tool_has_hostile_cases` fails if a registered tool has no entry in `DESTINATION_CASES`.
+1. **A new tool gets hostile cases the same day.** `test_every_tool_has_hostile_cases` fails if a registered tool has no hostile cases in `DESTINATION_CASES` or no entry in `ORDINARY_CALLS`.
 2. **Never delete a case to make CI green.** If a case fails, either fix the server or record the finding in `OPEN` with a link to the pull request or issue that tracks it.
 3. **A finding arrives as a pull request.** The case goes into the suite in the same pull request as the fix, or before it.
 4. **Cases describe a property, not an implementation.** "No request leaves for a host other than `api.data.gov`" still means something after the tool is rewritten. "The function raises ValueError" does not.

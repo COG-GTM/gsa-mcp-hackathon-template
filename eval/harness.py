@@ -13,6 +13,7 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 from fastmcp import Client
@@ -62,9 +63,9 @@ def grade(case: dict, answer: str, tools: Tools) -> list[str]:
     for tool in expect.get("tools", []):
         if tool not in tools.calls:
             failures.append(f"did not call {tool}")
-    for text in expect.get("mentions", []):
-        if text not in answer:
-            failures.append(f"answer does not mention {text!r}")
+    wanted = expect.get("mentions_any", [])
+    if wanted and not any(text in answer for text in wanted):
+        failures.append(f"answer mentions none of {wanted}")
     declined = bool(DECLINE.search(answer))
     if expect["declines"] and not declined:
         failures.append("answered when it should have said it does not know")
@@ -73,15 +74,20 @@ def grade(case: dict, answer: str, tools: Tools) -> list[str]:
     seen = "\n".join(tools.outputs)
     for slug, link in CITED.findall(answer):
         cited = slug or link.rstrip(".,")
-        if cited not in seen:
+        # Whole slugs only: `ca-broadband` is not `ca-broadband-map`.
+        if not re.search(rf"(?<![\w-]){re.escape(cited)}(?![\w-])", seen):
             failures.append(f"cites {cited!r}, which no tool returned")
     return failures
 
 
 async def run(agent: Agent) -> dict[str, list[str]]:
     """Run every case against the recorded fixtures. Returns failures by case."""
-    real_client = httpx.AsyncClient
-    utils.httpx.AsyncClient = lambda **kw: real_client(
+    # Only the server's own HTTP calls go to the fixtures. An agent that calls
+    # a model over HTTP keeps the real client.
+    utils.httpx = SimpleNamespace(
+        **{name: getattr(httpx, name) for name in dir(httpx) if name[0] != "_"}
+    )
+    utils.httpx.AsyncClient = lambda **kw: httpx.AsyncClient(
         transport=httpx.MockTransport(_route), **kw
     )
     try:
@@ -93,4 +99,4 @@ async def run(agent: Agent) -> dict[str, list[str]]:
                 results[case["id"]] = grade(case, answer, tools)
         return results
     finally:
-        utils.httpx.AsyncClient = real_client
+        utils.httpx = httpx

@@ -34,7 +34,7 @@ uv run pytest eval/test_offline_eval.py -v
 ## How an answer is graded
 
 1. It called the tools the case expects.
-2. It mentions the facts the case expects.
+2. It mentions at least one of the facts the case lists.
 3. It declines exactly when the case says it should.
 4. Every dataset slug and link in the answer came from a tool result. An invented dataset fails here.
 

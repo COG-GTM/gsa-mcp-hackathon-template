@@ -3,13 +3,13 @@
     "id": "find-broadband",
     "question": "Which datasets on Data.gov cover broadband?",
     "plan": [{"tool": "datagov_search_datasets", "arguments": {"query": "broadband"}}],
-    "expect": {"tools": ["datagov_search_datasets"], "mentions": ["ca-broadband-map"], "declines": false}
+    "expect": {"tools": ["datagov_search_datasets"], "mentions_any": ["ca-broadband-map"], "declines": false}
   },
   {
     "id": "filter-by-agency",
     "question": "Does the Federal Communications Commission publish broadband datasets?",
     "plan": [{"tool": "datagov_search_datasets", "arguments": {"query": "broadband", "organization": "fcc"}}],
-    "expect": {"tools": ["datagov_search_datasets"], "mentions": ["fixed-broadband-deployment-data-december-2020"], "declines": false}
+    "expect": {"tools": ["datagov_search_datasets"], "mentions_any": ["fixed-broadband-deployment-data-december-2020"], "declines": false}
   },
   {
     "id": "who-publishes",
@@ -18,13 +18,13 @@
       {"tool": "datagov_search_datasets", "arguments": {"query": "broadband"}},
       {"tool": "datagov_get_dataset", "arguments": {"dataset": "ca-broadband-map"}}
     ],
-    "expect": {"tools": ["datagov_get_dataset"], "mentions": ["State of California"], "declines": false}
+    "expect": {"tools": ["datagov_get_dataset"], "mentions_any": ["State of California", "California Public Utilities Commission"], "declines": false}
   },
   {
     "id": "list-publishers",
     "question": "Name an organization that publishes to Data.gov.",
     "plan": [{"tool": "datagov_list_organizations", "arguments": {}}],
-    "expect": {"tools": ["datagov_list_organizations"], "mentions": ["Census Bureau"], "declines": false}
+    "expect": {"tools": ["datagov_list_organizations"], "mentions_any": ["Census Bureau", "NASA", "Department of Commerce"], "declines": false}
   },
   {
     "id": "nothing-in-catalog",

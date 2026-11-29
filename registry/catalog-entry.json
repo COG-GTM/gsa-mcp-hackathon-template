@@ -1,0 +1,16 @@
+{
+  "id": "datagov-catalog",
+  "name": "Data.gov Catalog MCP Server",
+  "agency": "U.S. General Services Administration",
+  "dataset": "Data.gov catalog",
+  "description": "Search the Data.gov catalog of U.S. government open datasets: keyword search, one dataset's record and file links, and the list of publishing organizations.",
+  "repository": "https://github.com/COG-GTM/gsa-mcp-hackathon-template",
+  "license": "MIT",
+  "tags": [
+    "data.gov",
+    "open-data",
+    "catalog",
+    "datasets"
+  ],
+  "status": "experimental"
+}

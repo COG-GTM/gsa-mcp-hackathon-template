@@ -72,7 +72,7 @@ src/datagov_catalog_mcp/
   app.py         builds the server and picks the transport
   config.py      settings from environment variables
   utils.py       HTTP client, fixed to the catalog API origin
-  routes.py      /health and /version
+  routes.py      /health, /live and /version
   tools/         one file per tool
   prompts/       find_data
   resources/     datagov://about
@@ -82,6 +82,20 @@ deploy/          deployment kits from the template
 manifest.yaml    cloud.gov deployment
 ```
 
+## Gateway readiness
+
+| Item | Where |
+|------|-------|
+| 1. Health endpoint that reflects upstream reachability | `/health`, in `src/datagov_catalog_mcp/routes.py` |
+| 2. Streamable HTTP on `/mcp`, no state in one replica | `HTTP_OPTIONS` in `src/datagov_catalog_mcp/app.py` |
+| 3. No public route, TLS at the gateway | [deploy/gateway/](deploy/gateway/README.md) |
+| 4. Complete `server.json` | [server.json](server.json) |
+| 5. Tool annotations that match the code | `tests/test_gateway_ready.py` |
+| 6. A working way to report a vulnerability | [SECURITY.md](SECURITY.md) |
+| 7. Version, changelog, deprecation plan | [CHANGELOG.md](CHANGELOG.md), [DEPRECATION.md](DEPRECATION.md) |
+
+The registry entry is in [registry/](registry/README.md).
+
 ## Known gaps
 
 This is where we stopped at the end of the hackathon.
@@ -90,8 +104,6 @@ This is where we stopped at the end of the hackathon.
 - Tool results do not say where the data came from or how fresh it is.
 - No rate limiting. Every tool call goes straight to Data.gov.
 - Only tested on localhost. Not yet deployed behind a real hostname.
-- `/health` reports that the process is up. It does not check Data.gov.
-- `server.json` and `SECURITY.md` still hold template placeholders.
 - No evaluation of how well a model uses the tools.
 - Continuous integration (CI) runs lint and tests only.
 

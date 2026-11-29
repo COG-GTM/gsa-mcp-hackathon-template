@@ -13,7 +13,13 @@ from datagov_catalog_mcp.utils import fetch_json
 def register(mcp: FastMCP) -> None:
     @mcp.tool(
         name="datagov_get_dataset",
-        annotations={"title": "Get a Data.gov dataset", "readOnlyHint": True},
+        annotations={
+            "title": "Get a Data.gov dataset",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
     )
     async def datagov_get_dataset(
         dataset: Annotated[str, "Dataset slug or identifier from a search result."],

@@ -23,8 +23,9 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 # Install dependencies first for better layer caching.
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-# Install the exact versions in uv.lock, the same ones the dependency scan checks.
-RUN uv export --frozen --no-dev --no-emit-project -o /tmp/locked.txt \
+# Install the exact versions in uv.lock, the ones the dependency scan checks.
+# --locked fails the build if uv.lock is out of step with pyproject.toml.
+RUN uv export --locked --no-dev --no-emit-project -o /tmp/locked.txt \
     && uv pip install --system --no-cache --require-hashes -r /tmp/locked.txt \
     && uv pip install --system --no-cache --no-deps . \
     # Build tools are not needed to run the server, and the container scan

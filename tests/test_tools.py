@@ -122,3 +122,16 @@ async def test_list_organizations_pages_by_offset(catalog):
     assert last["count"] == 11
     assert last["has_more"] is False
     assert last["next_offset"] is None
+
+
+@pytest.mark.asyncio
+async def test_get_dataset_accepts_a_landing_page_object(catalog):
+    """Some publishers send landingPage as an object, not a URL string."""
+    result = await call(
+        "datagov_get_dataset",
+        {"dataset": "usda-rural-development-rd-property-eligibility-broadband"},
+    )
+    data = result.structured_content
+    assert data["landing_page"] == "http://www.sc.egov.usda.gov/data/data_files.html"
+    assert data["license"]
+    assert data["update_frequency"]

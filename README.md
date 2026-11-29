@@ -11,14 +11,14 @@ Status: hackathon prototype. See [Known gaps](#known-gaps).
 | Tool | What it does |
 |------|--------------|
 | `datagov_search_datasets` | Keyword search across the catalog, with an optional organization filter. |
-| `datagov_get_dataset` | Full catalog record for one dataset, by slug. |
+| `datagov_get_dataset` | Description, contact, license and file links for one dataset, by slug. |
 | `datagov_list_organizations` | Every organization that publishes to Data.gov, with dataset counts. |
 
 Every tool returns a typed object with a fixed set of keys (see `src/datagov_catalog_mcp/models.py`):
 
 - `source` says where the data came from, when it was retrieved, how fresh it is, and what it cannot tell you.
 - List results carry `has_more` and a `next_cursor` or `next_offset` for the next page. Page size is capped at 50.
-- Requests to Data.gov time out after `UPSTREAM_TIMEOUT_SECONDS` (default 10).
+- Each step of a request to Data.gov (connect, each read) times out after `UPSTREAM_TIMEOUT_SECONDS` (default 10). Responses are also capped at 5 MB.
 - Tool calls are rate limited to `TOOL_CALLS_PER_SECOND` (default 2) with a burst of `TOOL_CALL_BURST` (default 10), per running copy of the server.
 
 There is also one prompt (`find_data`) and one resource (`datagov://about`).

@@ -69,6 +69,11 @@ class DatasetDetail(BaseModel):
     organization_slug: str
     description: str
     keywords: list[str]
+    identifier: str | None
+    license: str | None
+    update_frequency: str | None = Field(
+        description="How often the publisher says it updates the data (ISO 8601)."
+    )
     access_level: str | None
     issued: str | None
     modified: str | None

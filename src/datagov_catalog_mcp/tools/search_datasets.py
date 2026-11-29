@@ -71,7 +71,9 @@ def register(mcp: FastMCP) -> None:
 
         Results are ordered by relevance. An empty datasets list means the
         catalog has nothing matching the query. When has_more is true, call
-        again with the same query and cursor set to next_cursor.
+        again with the same query, organization and limit, and cursor set to
+        next_cursor. Relevance scores can shift between calls, so a dataset
+        may appear on two pages. Compare slugs to drop repeats.
         """
         params: dict[str, str | int] = {"q": query, "per_page": limit}
         if organization:

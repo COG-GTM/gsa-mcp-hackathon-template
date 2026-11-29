@@ -13,6 +13,17 @@ from datagov_catalog_mcp.models import CATALOG_URL, DatasetDetail, Distribution
 from datagov_catalog_mcp.utils import UpstreamNotFoundError, fetch_json
 
 
+def _url(value) -> str | None:
+    """Publishers give a landing page as a URL or as an object holding one."""
+    if isinstance(value, dict):
+        value = value.get("accessURL") or value.get("@id")
+    return value if isinstance(value, str) else None
+
+
+def _text(value) -> str | None:
+    return value if isinstance(value, str) else None
+
+
 def register(mcp: FastMCP) -> None:
     @mcp.tool(
         name="datagov_get_dataset",
@@ -57,6 +68,9 @@ def register(mcp: FastMCP) -> None:
             organization_slug=item["organization"]["slug"],
             description=item.get("description") or "",
             keywords=item.get("keyword") or [],
+            identifier=_text(item.get("identifier")),
+            license=_text(dcat.get("license")),
+            update_frequency=_text(dcat.get("accrualPeriodicity")),
             access_level=item.get("access_level"),
             issued=dcat.get("issued"),
             modified=dcat.get("modified"),
@@ -64,14 +78,15 @@ def register(mcp: FastMCP) -> None:
             contact_name=contact.get("fn"),
             contact_email=(contact.get("hasEmail") or "").removeprefix("mailto:")
             or None,
-            landing_page=dcat.get("landingPage"),
+            landing_page=_url(dcat.get("landingPage")),
             distributions=[
                 Distribution(
-                    title=d.get("title"),
-                    format=d.get("format") or d.get("mediaType"),
-                    url=d.get("downloadURL") or d.get("accessURL"),
+                    title=_text(d.get("title")),
+                    format=_text(d.get("format") or d.get("mediaType")),
+                    url=_url(d.get("downloadURL") or d.get("accessURL")),
                 )
                 for d in dcat.get("distribution") or []
+                if isinstance(d, dict)
             ],
             url=f"{CATALOG_URL}/dataset/{item['slug']}",
         )

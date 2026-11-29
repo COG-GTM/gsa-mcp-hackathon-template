@@ -31,11 +31,12 @@ def slow_catalog(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
 
 
 @pytest.mark.asyncio
-async def test_upstream_timeout_is_a_clear_tool_error(slow_catalog):
+async def test_upstream_timeout_is_a_clear_tool_error(slow_catalog, monkeypatch):
+    monkeypatch.setattr(settings, "upstream_timeout_seconds", 10.0)
     async with Client(mcp) as client:
         with pytest.raises(ToolError, match="did not respond within 10 seconds"):
             await client.call_tool("datagov_search_datasets", {"query": "broadband"})
-    assert slow_catalog[0]["timeout"] == settings.upstream_timeout_seconds == 10.0
+    assert slow_catalog[0]["timeout"] == 10.0
 
 
 @pytest.mark.asyncio
@@ -58,3 +59,12 @@ async def test_tool_calls_over_the_burst_are_refused():
 
 def test_the_server_has_the_rate_limit_installed():
     assert any(isinstance(m, ToolRateLimit) for m in mcp.middleware)
+
+
+def test_a_zero_burst_is_refused_at_startup():
+    from pydantic import ValidationError
+
+    from datagov_catalog_mcp.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(tool_call_burst=0)

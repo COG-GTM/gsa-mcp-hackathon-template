@@ -112,10 +112,38 @@ The token a client presents was issued for this server, and the MCP specificatio
 
 There is no shared service key. Without a signed-in caller the server makes no upstream call, so the tools return a sign-in error over stdio. The code is in `src/case_status_server/upstream_identity.py`.
 
-Still missing, and needed before real controlled data:
+### Scopes per tool
 
-- Any valid token can call any tool on this server. Scopes are checked by the case API but not here.
-- The server logs tool results, including applicant names, to its application log.
+Each tool asks for the one scope it needs (`TOOL_SCOPES` in `src/case_status_server/auth.py`). A token without that scope cannot see or call the tool.
+
+| Tool | Scope |
+|---|---|
+| `case_search` | `cases:read` |
+| `case_get_status` | `cases:read` |
+| `case_add_note` | `cases:write` |
+
+The sample agent identity (`status-agent`) is only ever issued `cases:read`, so it cannot write a note.
+
+### Audit log
+
+Every tool call writes one JSON line to the `case_status.audit` logger, whether the call succeeded, failed or was refused. The record is built from an allowlist (`AUDIT_FIELDS` in `src/case_status_server/audit.py`); a field that is not on the list cannot be written.
+
+```json
+{"time": "2026-12-02T18:04:11+00:00", "user": "staff-casey", "agent": "demo-mcp-client", "tool": "case_add_note", "arguments_sha256": "5f1c...", "target": "CS-2026-000123", "outcome": "ok"}
+```
+
+Arguments are stored as a SHA-256 hash. Note text, search terms, tool results, applicant details and tokens are not logged at the default log level. Leave `FASTMCP_LOG_LEVEL=DEBUG` off outside local development: the framework's debug output prints raw tool arguments.
+
+The fields were chosen against the minimum logging baseline in Office of Management and Budget (OMB) memorandum [M-26-14](https://www.whitehouse.gov/wp-content/uploads/2026/05/M-26-14-Ensuring-Effective-and-Efficient-Agency-Logging-and-Network-Visibility-to-Defend-Against-Evolving-Cyber-Threats.pdf) (May 22, 2026), which rescinds M-21-31:
+
+| M-26-14 asks for | In this server |
+|---|---|
+| Who acted | `user` (the person or agent) and `agent` (the client application) |
+| What resource or data was touched | `tool`, `target` |
+| When, with an accurate timestamp | `time` in UTC, from the host clock |
+| What happened | `outcome`: `ok`, `error` or `denied` |
+
+Left to the platform that runs the server, not done here: shipping the log to the agency's log store, keeping it searchable for six months and retrievable for one year, synchronizing the host clock to a traceable time source, and alerting. This is a prototype and makes no compliance claim.
 
 ## Not done yet
 

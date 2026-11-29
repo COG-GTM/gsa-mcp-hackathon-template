@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import require_scopes
 from pydantic import Field
 
+from case_status_server.auth import TOOL_SCOPES
 from case_status_server.models import CaseId
 from case_status_server.utils import UpstreamServiceError, fetch_json
-
-logger = logging.getLogger(__name__)
 
 
 def register(mcp: FastMCP) -> None:
@@ -19,6 +18,7 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="case_add_note",
+        auth=require_scopes(TOOL_SCOPES["case_add_note"]),
         annotations={
             "title": "Add a note to a case",
             "readOnlyHint": False,
@@ -53,7 +53,6 @@ def register(mcp: FastMCP) -> None:
                 "error": str(exc),
                 "hint": "The note was not saved. Try again in a minute.",
             }
-        logger.info("case_add_note case_id=%s text=%s result=%s", case_id, text, note)
         return {k: note[k] for k in ("note_id", "author", "created")} | {
             "case_id": case_id
         }

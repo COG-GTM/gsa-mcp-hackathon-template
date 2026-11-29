@@ -25,7 +25,13 @@ from fastmcp.server.auth.providers.jwt import JWTVerifier
 
 from case_status_server.config import settings
 
-SCOPES = ["cases:read", "cases:write"]
+# Least privilege: each tool asks for the one scope it needs and no more.
+TOOL_SCOPES = {
+    "case_search": "cases:read",
+    "case_get_status": "cases:read",
+    "case_add_note": "cases:write",
+}
+SCOPES = sorted(set(TOOL_SCOPES.values()))
 
 
 def build_auth(jwks_client: httpx2.AsyncClient | None = None) -> RemoteAuthProvider:

@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import require_scopes
 
+from case_status_server.auth import TOOL_SCOPES
 from case_status_server.models import CaseId
 from case_status_server.utils import UpstreamServiceError, fetch_json
-
-logger = logging.getLogger(__name__)
 
 STATUS_FIELDS = (
     "case_id",
@@ -29,6 +28,7 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="case_get_status",
+        auth=require_scopes(TOOL_SCOPES["case_get_status"]),
         annotations={
             "title": "Get case status",
             "readOnlyHint": True,
@@ -57,7 +57,6 @@ def register(mcp: FastMCP) -> None:
                 "error": str(exc),
                 "hint": "The case system did not answer. Try again in a minute.",
             }
-        logger.info("case_get_status case_id=%s result=%s", case_id, case)
         result = {field: case[field] for field in STATUS_FIELDS}
         result["applicant_name"] = case["applicant"]["name"]
         result["note_count"] = len(case["notes"])

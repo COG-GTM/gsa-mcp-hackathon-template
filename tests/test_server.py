@@ -52,5 +52,5 @@ def test_routes_register_without_error():
 
 @pytest.mark.asyncio
 async def test_tools_are_discoverable():
-    tool_names = {t.name for t in await mcp.list_tools()}
+    tool_names = {t.name for t in await mcp.local_provider.list_tools()}
     assert tool_names == {"case_search", "case_get_status", "case_add_note"}

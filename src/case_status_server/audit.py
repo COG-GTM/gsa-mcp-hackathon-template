@@ -24,6 +24,12 @@ from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 
 audit_log = logging.getLogger("case_status.audit")
+audit_log.setLevel(logging.INFO)
+# Standard error, one JSON object per line, for the platform's log shipper.
+# Standard output is reserved for the protocol when running over stdio.
+_handler = logging.StreamHandler()
+_handler.setFormatter(logging.Formatter("%(message)s"))
+audit_log.addHandler(_handler)
 
 AUDIT_FIELDS = (
     "time",  # UTC, ISO 8601

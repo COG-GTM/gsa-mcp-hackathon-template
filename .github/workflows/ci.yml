@@ -31,3 +31,6 @@ jobs:
 
       - name: Run tests
         run: uv run pytest tests/ -v
+
+      - name: Run offline evaluation
+        run: uv run pytest eval/test_offline_eval.py -v

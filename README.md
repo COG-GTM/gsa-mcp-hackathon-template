@@ -77,7 +77,7 @@ src/datagov_catalog_mcp/
   prompts/       find_data
   resources/     datagov://about
 tests/           offline tests and recorded fixtures
-eval/            empty for now
+eval/            offline evaluation: cases, harness, two stand-in agents
 deploy/          deployment kits from the template
 manifest.yaml    cloud.gov deployment
 ```
@@ -92,7 +92,6 @@ This is where we stopped at the end of the hackathon.
 - Only tested on localhost. Not yet deployed behind a real hostname.
 - `/health` reports that the process is up. It does not check Data.gov.
 - `server.json` and `SECURITY.md` still hold template placeholders.
-- No evaluation of how well a model uses the tools.
 - Continuous integration (CI) runs lint and tests only.
 
 ## License

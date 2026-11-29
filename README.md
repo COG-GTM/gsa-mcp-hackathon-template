@@ -132,7 +132,7 @@ Every tool call writes one JSON line to the `case_status.audit` logger, whether 
 {"time": "2026-12-02T18:04:11+00:00", "user": "staff-casey", "agent": "demo-mcp-client", "tool": "case_add_note", "arguments_sha256": "5f1c...", "target": "CS-2026-000123", "outcome": "ok"}
 ```
 
-Arguments are stored as a SHA-256 hash. Note text, search terms, tool results, applicant details and tokens are never logged.
+Arguments are stored as a SHA-256 hash. Note text, search terms, tool results, applicant details and tokens are not logged at the default log level. Leave `FASTMCP_LOG_LEVEL=DEBUG` off outside local development: the framework's debug output prints raw tool arguments.
 
 The fields were chosen against the minimum logging baseline in Office of Management and Budget (OMB) memorandum [M-26-14](https://www.whitehouse.gov/wp-content/uploads/2026/05/M-26-14-Ensuring-Effective-and-Efficient-Agency-Logging-and-Network-Visibility-to-Defend-Against-Evolving-Cyber-Threats.pdf) (May 22, 2026), which rescinds M-21-31:
 

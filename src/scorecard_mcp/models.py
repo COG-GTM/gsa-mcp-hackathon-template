@@ -13,7 +13,7 @@ SchoolName = Annotated[
     Field(
         min_length=2,
         max_length=100,
-        pattern=r"^[A-Za-z0-9 .,'&()\-]+$",
+        pattern=r"^[\p{L}\p{N} .,'&()/\-]+$",
         description="Full or partial school name, e.g. 'Georgetown'.",
     ),
 ]

@@ -50,6 +50,10 @@ jobs:
           uvx pip-audit@2.10.0 --require-hashes --disable-pip -r /tmp/locked.txt
 
   image:
+    # Only code that passed the tests and the dependency scan gets signed.
+    needs: test
+    # A pull request from a fork gets a read-only token and cannot push.
+    if: github.event.pull_request.head.repo.fork != true
     runs-on: ubuntu-latest
     permissions:
       contents: read

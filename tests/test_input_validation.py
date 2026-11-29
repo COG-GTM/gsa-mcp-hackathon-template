@@ -37,6 +37,24 @@ async def test_bad_input_is_rejected_before_any_upstream_call(
     assert scorecard_api.requests == []
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "St. John's College",
+        "Texas A&M University-College Station",
+        "University of Colorado Denver/Anschutz Medical Campus",
+        "University of Hawaii at M\u0101noa",
+    ],
+)
+async def test_real_school_names_are_accepted(scorecard_api, name):
+    scorecard_api.add("search_georgetown")
+
+    async with Client(mcp) as client:
+        await client.call_tool("scorecard_search_schools", {"name": name})
+
+    assert scorecard_api.requests[0].url.params["school.name"] == name
+
+
 async def test_schemas_are_closed_and_bounded():
     schemas = {t.name: t.parameters for t in await mcp.list_tools()}
 

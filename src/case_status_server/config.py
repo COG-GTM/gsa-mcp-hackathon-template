@@ -31,8 +31,8 @@ class Settings(BaseSettings):
     # ── Case status API ───────────────────────────────────────────────────────
     # Origin of the agency case status API (the mock in mocks/case_api locally).
     case_api_base_url: str = "http://localhost:9100/v1/"
-    # Service key the server uses for every call to the case status API.
-    case_api_key: str = "local-dev-service-key"
+    # The audience the case status API expects on its tokens.
+    case_api_audience: str = "http://localhost:9100"
 
     # ── Authorization ─────────────────────────────────────────────────────────
     # This server's resource identifier: the public URL of its /mcp endpoint.
@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     idp_issuer: str = "http://localhost:9000"
     # Where to fetch the signing keys. Defaults to <idp_issuer>/jwks.
     idp_jwks_uri: str | None = None
+
+    # This server's own client registration at the identity provider, used
+    # only to exchange a caller's token for one addressed to the case API.
+    # The default secret is the mock's test value. Set a real one from a
+    # secret store in any deployment.
+    mcp_client_id: str = "case-status-mcp-server"
+    mcp_client_secret: str = "mock-mcp-server-secret"
+    # Defaults to <idp_issuer>/token.
+    idp_token_endpoint: str | None = None
 
 
 settings = Settings()

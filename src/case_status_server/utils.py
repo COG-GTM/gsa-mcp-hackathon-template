@@ -13,6 +13,10 @@ from urllib.parse import unquote, urlsplit
 import httpx
 
 from case_status_server.config import settings
+from case_status_server.upstream_identity import (
+    NoCallerIdentityError,
+    upstream_headers,
+)
 
 # Federal APIs can be slow or intermittently unresponsive: always use an
 # explicit timeout. Bump this for large exports.
@@ -33,11 +37,6 @@ class UpstreamServiceError(RuntimeError):
     def __init__(self, message: str, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
-
-
-def upstream_headers() -> dict[str, str]:
-    """Credential sent to the case status API."""
-    return {"X-Api-Key": settings.case_api_key}
 
 
 def _validate_relative_path(path: str) -> str:
@@ -79,6 +78,14 @@ async def fetch_json(
     """
     safe_path = _validate_relative_path(path)
     try:
+        credential = await upstream_headers()
+    except NoCallerIdentityError:
+        raise UpstreamServiceError("Sign in to use the case system.") from None
+    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+        raise UpstreamServiceError(
+            "The identity provider refused to issue a token for the case system."
+        ) from None
+    try:
         async with httpx.AsyncClient(
             base_url=API_BASE_URL,
             follow_redirects=False,
@@ -90,7 +97,7 @@ async def fetch_json(
                 method,
                 safe_path,
                 params=params,
-                headers={**upstream_headers(), **(headers or {})},
+                headers={**(headers or {}), **credential},
                 json=json_body,
             ) as response:
                 response.raise_for_status()

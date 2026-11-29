@@ -67,6 +67,16 @@ class _FakeClient:
         return self._Stream(self.response)
 
 
+@pytest.fixture(autouse=True)
+def fixed_upstream_credential(monkeypatch):
+    """These tests cover the HTTP boundary, not how the credential is obtained."""
+
+    async def credential() -> dict[str, str]:
+        return {"Authorization": "Bearer test-upstream-token"}
+
+    monkeypatch.setattr(utils, "upstream_headers", credential)
+
+
 @pytest.mark.asyncio
 async def test_fetch_json_uses_fixed_origin_and_safe_client_policy(monkeypatch) -> None:
     monkeypatch.setattr(utils.httpx, "AsyncClient", _FakeClient)

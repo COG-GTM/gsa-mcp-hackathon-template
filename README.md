@@ -28,12 +28,17 @@ Prerequisite: [uv](https://docs.astral.sh/uv/).
 cp .env.example .env
 uv sync --group dev
 
-# Terminal 1: the mock case status API
+# Terminal 1: the mock identity provider
+uv run uvicorn mocks.idp.app:app --port 9000
+
+# Terminal 2: the mock case status API
 uv run uvicorn mocks.case_api.app:app --port 9100
 
-# Terminal 2: the MCP server (stdio by default; set PORT=8080 for HTTP at /mcp)
-uv run python main.py
+# Terminal 3: the MCP server over HTTP at http://localhost:8080/mcp
+PORT=8080 uv run python main.py
 ```
+
+The tools need a signed-in caller, so use HTTP. Over stdio the server starts but the tools return a sign-in error.
 
 Or run everything in containers:
 
@@ -67,10 +72,9 @@ deploy/                   Deployment kits from the template
 
 ## The mock case status API
 
-`mocks/case_api` stands in for an agency back end. It accepts either of two credentials:
+`mocks/case_api` stands in for an agency back end. It accepts a token from the identity provider, addressed to the API, and applies its own rules. A member of the public sees their own cases. Staff and agents see the programs they have prior approval for (`approvals` in `cases.json`). Writing needs the `cases:write` scope.
 
-- `X-Api-Key`: one shared service key. The caller sees every case, and the API cannot tell who is really asking.
-- `Authorization: Bearer <token>`: a token from the identity provider, addressed to the API. The API then applies its own rules. A member of the public sees their own cases. Staff and agents see the programs they have prior approval for (`approvals` in `cases.json`). Writing needs the `cases:write` scope.
+The mock also still accepts the shared `X-Api-Key` that the first prototype used. This server no longer sends it.
 
 ## The mock identity provider
 
@@ -102,10 +106,16 @@ The `/mcp` endpoint is an OAuth 2.1 resource server, as the MCP authorization sp
 
 Settings: `MCP_RESOURCE_URL`, `IDP_ISSUER`, `IDP_JWKS_URI` (see `.env.example`). The code is in `src/case_status_server/auth.py`.
 
-Still the prototype approach, and not suitable for real controlled data:
+### Calls to the case API: identity pass-through by token exchange
 
-- The server calls the case API with one shared service key (`CASE_API_KEY`), so every signed-in caller gets everything the server can see, and the case API's own records show the server as the caller.
-- Any valid token can call any tool. Scopes are not checked yet.
+The token a client presents was issued for this server, and the MCP specification forbids sending it on to another service. For each call to the case API the server exchanges the caller's token at the identity provider ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) for a second token that is addressed to the case API, keeps the caller as the subject, and records this server as the actor. The case API then applies its own rules to the real caller: a member of the public sees their own cases, staff and agents see the programs they have prior approval for.
+
+There is no shared service key. Without a signed-in caller the server makes no upstream call, so the tools return a sign-in error over stdio. The code is in `src/case_status_server/upstream_identity.py`.
+
+Still missing, and needed before real controlled data:
+
+- Any valid token can call any tool on this server. Scopes are checked by the case API but not here.
+- The server logs tool results, including applicant names, to its application log.
 
 ## Not done yet
 

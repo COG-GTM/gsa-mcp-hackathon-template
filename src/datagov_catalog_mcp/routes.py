@@ -38,7 +38,7 @@ async def upstream_reachable() -> bool:
         return _last_check[1]
     try:
         body = await fetch_json("opensearch/health", timeout=UPSTREAM_CHECK_TIMEOUT)
-        ok = isinstance(body, dict) and body.get("status") in {"green", "yellow"}
+        ok = isinstance(body, dict) and body.get("status") in ("green", "yellow")
     except UpstreamServiceError:
         ok = False
     _last_check = (now, ok)

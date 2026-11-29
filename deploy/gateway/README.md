@@ -16,12 +16,12 @@ client --HTTPS--> GSA's gateway --internal network--> this server :8080
 
 ## No public route
 
-`manifest.yaml` in this directory deploys to cloud.gov with an internal route only (`apps.internal`). There is no `app.cloud.gov` route, so the server has no public address.
+`manifest.yaml` in this directory deploys to cloud.gov with an internal route only (`apps.internal`). There is no `app.cloud.gov` route, so the server has no public address. The app is named `datagov-catalog-mcp-internal` so that it is a separate app from the public deployment in the root `manifest.yaml`. If that public app exists, delete it (`cf delete datagov-catalog-mcp -r`) once the gateway is serving.
 
 ```bash
 cf push -f deploy/gateway/manifest.yaml
 # allow the gateway app, and nothing else, to reach the server
-cf add-network-policy GATEWAY_APP datagov-catalog-mcp --protocol tcp --port 8080
+cf add-network-policy GATEWAY_APP datagov-catalog-mcp-internal --protocol tcp --port 8080
 ```
 
 The gateway then registers `http://datagov-catalog-mcp.apps.internal:8080/mcp` as the upstream.

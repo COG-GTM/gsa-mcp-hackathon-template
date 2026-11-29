@@ -2,7 +2,9 @@
 # cloud.gov deployment with no public route, for use behind a gateway.
 # See README.md in this directory.
 applications:
-  - name: datagov-catalog-mcp
+  # A different name from the public deployment in the root manifest.yaml.
+  # Pushing over that app would add this route and keep its public one.
+  - name: datagov-catalog-mcp-internal
     buildpacks:
       - python_buildpack
     command: PYTHONPATH=src python -m datagov_catalog_mcp.app

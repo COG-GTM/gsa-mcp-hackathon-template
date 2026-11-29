@@ -1,0 +1,115 @@
+{
+ "aggregations": null,
+ "results": [
+  {
+   "_score": 0.0,
+   "_sort": null,
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "accessRights": "public",
+    "accrualPeriodicity": "R/P6M",
+    "bureauCode": [
+     "005:55"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Gayle Doss",
+     "hasEmail": "mailto:gayle.doss@stl.usda.gov"
+    },
+    "description": "This data is used to determine eligibility for certain USDA broadband loan and grant programs.",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "description": "This map file contains information for determining property ineligible for broadband programs",
+      "downloadURL": "http://www.sc.egov.usda.gov/data/files/Broadband_Ineligible.zip",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "mediaType": "application/zip",
+      "title": "Property Ineligibilty - Broadband"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "http://eligibility.sc.egov.usda.gov/eligibility/welcomeAction.do",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "mediaType": "text/html",
+      "title": "Housing Income Eligibility Calculator"
+     }
+    ],
+    "identifier": "USDA-RD-007",
+    "keyword": [
+     "Agriculture and Rural Development",
+     "Property",
+     "Rural Development",
+     "USDA",
+     "agriculture",
+     "broadband",
+     "data",
+     "eligibility",
+     "usda"
+    ],
+    "landingPage": {
+     "@type": "Document",
+     "accessURL": "http://www.sc.egov.usda.gov/data/data_files.html",
+     "title": "USDA Rural Development (RD) Property Eligibility - Broadband"
+    },
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "modified": "2014-05-01",
+    "programCode": [
+     "005:004"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "Rural Development, Department of Agriculture"
+    },
+    "title": "USDA Rural Development (RD) Property Eligibility - Broadband"
+   },
+   "description": "This data is used to determine eligibility for certain USDA broadband loan and grant programs.",
+   "distribution_titles": [
+    "Property Ineligibilty - Broadband",
+    "Housing Income Eligibility Calculator"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/4d7f1609-0781-4b2e-acfc-a0f1a8959b09",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/4d7f1609-0781-4b2e-acfc-a0f1a8959b09/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "USDA-RD-007",
+   "keyword": [
+    "Agriculture and Rural Development",
+    "Property",
+    "Rural Development",
+    "USDA",
+    "agriculture",
+    "broadband",
+    "data",
+    "eligibility",
+    "usda"
+   ],
+   "last_harvested_date": "2026-10-09T16:41:27.801275",
+   "organization": {
+    "aliases": [
+     "dept"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "352b4532-793d-4075-a03f-05b778a3c43a",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/usda.png",
+    "name": "Department of Agriculture",
+    "organization_type": "Federal Government",
+    "slug": "usda"
+   },
+   "parent_identifier": null,
+   "popularity": 1,
+   "publisher": "Rural Development, Department of Agriculture",
+   "slug": "usda-rural-development-rd-property-eligibility-broadband",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [],
+   "title": "USDA Rural Development (RD) Property Eligibility - Broadband",
+   "type": "dataset"
+  }
+ ],
+ "search_after": null,
+ "total": 1
+}

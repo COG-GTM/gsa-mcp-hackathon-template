@@ -39,6 +39,10 @@ def _route(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=load_fixture(name))
     if path == "dataset/ca-broadband-map":
         return httpx.Response(200, json=load_fixture("dataset_ca_broadband_map.json"))
+    if path == "dataset/usda-rural-development-rd-property-eligibility-broadband":
+        return httpx.Response(200, json=load_fixture("dataset_usda_broadband.json"))
+    if path == "dataset/transportation-satellite-accounts-table":
+        return httpx.Response(200, json=load_fixture("dataset_contact_list.json"))
     if path.startswith("dataset/"):
         return httpx.Response(404, json=load_fixture("dataset_not_found.json"))
     if path == "organizations":
@@ -62,3 +66,14 @@ def catalog(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
 
     monkeypatch.setattr(utils.httpx, "AsyncClient", client)
     return requests
+
+
+@pytest.fixture(autouse=True)
+def full_rate_limit_bucket():
+    """Start every test with a full rate limit bucket on the shared server."""
+    from datagov_catalog_mcp.app import mcp
+    from datagov_catalog_mcp.rate_limit import ToolRateLimit
+
+    for middleware in mcp.middleware:
+        if isinstance(middleware, ToolRateLimit):
+            middleware.refill()

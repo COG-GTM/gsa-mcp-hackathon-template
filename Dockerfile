@@ -23,7 +23,10 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 # Install dependencies first for better layer caching.
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN uv pip install --system --no-cache .
+RUN uv pip install --system --no-cache . \
+    # Build tools are not needed to run the server, and the container scan
+    # flagged the copies in the base image.
+    && pip uninstall --yes setuptools wheel
 
 EXPOSE 8080
 

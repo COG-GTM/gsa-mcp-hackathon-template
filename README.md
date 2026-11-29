@@ -93,7 +93,6 @@ This is where we stopped at the end of the hackathon.
 - `/health` reports that the process is up. It does not check Data.gov.
 - `server.json` and `SECURITY.md` still hold template placeholders.
 - No evaluation of how well a model uses the tools.
-- Continuous integration (CI) runs lint and tests only.
 
 ## License
 

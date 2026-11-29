@@ -12,7 +12,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app/src:/app
 ENV PORT=8080
 
 WORKDIR /app
@@ -23,9 +23,10 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 # Install dependencies first for better layer caching.
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY mocks ./mocks
 RUN uv pip install --system --no-cache .
 
 EXPOSE 8080
 
 # PORT=8080 (set above) makes app.py run HTTP on that port automatically.
-CMD ["python", "-m", "example_server.app"]
+CMD ["python", "-m", "case_status_server.app"]

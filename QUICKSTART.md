@@ -1,4 +1,4 @@
-# Quickstart — Your First MCP Server in 5 Minutes
+# Quickstart
 
 New to MCP? This gets you from clone to a running server connected to a client.
 
@@ -24,7 +24,7 @@ uv run python main.py
 ```
 
 The server starts in **stdio** mode and waits for a client to connect over
-stdin/stdout. That's correct — it doesn't print a URL, because a local MCP
+stdin/stdout. That's correct : it doesn't print a URL, because a local MCP
 server is launched *by* the client as a subprocess. Press `Ctrl-C` to stop it.
 
 ## 4. Connect a client
@@ -37,9 +37,9 @@ to this repo:
 ```json
 {
   "mcpServers": {
-    "example-mcp": {
+    "case-status-mcp": {
       "command": "uv",
-      "args": ["run", "example-server"],
+      "args": ["run", "case-status-server"],
       "cwd": "/absolute/path/to/mcp-hackathon-template"
     }
   }
@@ -53,12 +53,11 @@ Add the same block to
 `%APPDATA%\Claude\claude_desktop_config.json` (Windows), then restart Claude
 Desktop.
 
-Once connected, ask the client to call the example tool, e.g.:
+Once connected, ask the client to call a tool, for example:
 
-> "Use the example_search_datasets tool to search for 'transportation'."
+> "Use the case_get_status tool to look up case CS-2026-000123."
 
-You'll get placeholder results — proof the wiring works. Now replace the example
-with your own tool.
+Start the mock case status API first (`uv run uvicorn mocks.case_api.app:app --port 9100`), or the tool will report that the case system did not answer.
 
 ## 5. Verify everything
 
@@ -82,11 +81,5 @@ curl http://localhost:8000/health      # {"status":"healthy",...}
 
 ## Next steps
 
-- **Add a real tool** — follow "The one-tool-per-file pattern" in the
-  [README](README.md#the-one-tool-per-file-pattern).
-- **Rename the package** from `example_server` to your service — see the
-  [README](README.md#rename-the-package).
-- **Deploy it** — pick a kit in [deploy/README.md](deploy/README.md)
-  (IBM watsonx Orchestrate or Databricks).
-- **Evaluate it** — build an eval harness with the `mcp-eval` skill; see
-  [eval/README.md](eval/README.md).
+- Read the [README](README.md) for the tools, the mock case status API and the mock identity provider.
+- Run the whole stack in containers with `docker compose up --build`.

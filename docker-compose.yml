@@ -1,0 +1,29 @@
+# Local stack: the MCP server, the mock case status API and the mock identity
+# provider, all from the same image. Everything here is a test double with
+# synthetic data. Start with:  docker compose up --build
+services:
+  idp:
+    build: .
+    command: ["uvicorn", "mocks.idp.app:app", "--host", "0.0.0.0", "--port", "9000"]
+    environment:
+      IDP_ISSUER: http://idp:9000
+      IDP_EXCHANGE_SOURCE_AUDIENCE: http://localhost:8080/mcp
+    ports: ["9000:9000"]
+
+  case-api:
+    build: .
+    command: ["uvicorn", "mocks.case_api.app:app", "--host", "0.0.0.0", "--port", "9100"]
+    environment:
+      CASE_API_KEY: local-dev-service-key
+      CASE_API_AUDIENCE: http://case-api:9100
+      IDP_ISSUER: http://idp:9000
+    ports: ["9100:9100"]
+    depends_on: [idp]
+
+  mcp:
+    build: .
+    environment:
+      CASE_API_BASE_URL: http://case-api:9100/v1/
+      CASE_API_KEY: local-dev-service-key
+    ports: ["8080:8080"]
+    depends_on: [case-api]

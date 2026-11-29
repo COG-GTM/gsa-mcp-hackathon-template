@@ -21,19 +21,19 @@ import os
 
 from fastmcp import FastMCP
 
-from example_server.config import settings
-from example_server.prompts import register_prompts
-from example_server.resources import register_resources
-from example_server.routes import register_routes
-from example_server.tools import register_tools
+from case_status_server.config import settings
+from case_status_server.prompts import register_prompts
+from case_status_server.resources import register_resources
+from case_status_server.routes import register_routes
+from case_status_server.tools import register_tools
 
-# The server name is what MCP clients display. Rename it to your service.
 mcp = FastMCP(
-    name="Example MCP Server",
+    name="Agency Case Status",
     instructions=(
-        "Starter MCP server for the GSA MCP hackathon. "
-        "Replace this description, the tools, and the package name with your "
-        "own service. See the repo README to get started."
+        "Look up the status of agency cases (benefit claims, grant "
+        "applications, permits) and add notes to a case file. Use case_search "
+        "to list cases, case_get_status for one case, and case_add_note to "
+        "write a note. Case numbers look like CS-2026-000123."
     ),
 )
 

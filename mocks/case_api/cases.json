@@ -1,0 +1,253 @@
+{
+  "_comment": "Synthetic case records for the mock agency case status API. Every person, address and case is invented.",
+  "approvals": {
+    "_comment": "Prior approval: which programs a staff member or agent may see. Members of the public see only their own cases.",
+    "staff-casey": [
+      "benefits",
+      "grants"
+    ],
+    "status-agent": [
+      "permits"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "CS-2026-000123",
+      "program": "benefits",
+      "case_type": "Disability benefit claim",
+      "status": "received",
+      "opened_date": "2026-01-01",
+      "last_updated": "2026-10-01T14:00:00Z",
+      "next_step": "Intake review by the program office.",
+      "assigned_office": "Regional Benefits Office 4",
+      "applicant": {
+        "id": "public-jordan",
+        "name": "Jordan Rivera",
+        "date_of_birth": "1984-03-12",
+        "mailing_address": "100 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000135",
+      "program": "grants",
+      "case_type": "Small business grant application",
+      "status": "in_review",
+      "opened_date": "2026-02-03",
+      "last_updated": "2026-11-03T14:03:00Z",
+      "next_step": "Adjudicator review in progress.",
+      "assigned_office": "Office of Grants Management",
+      "applicant": {
+        "id": "public-sam",
+        "name": "Sam Okafor",
+        "date_of_birth": "1991-11-02",
+        "mailing_address": "107 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000163",
+      "program": "permits",
+      "case_type": "Special use permit",
+      "status": "awaiting_documents",
+      "opened_date": "2026-03-05",
+      "last_updated": "2026-10-05T14:06:00Z",
+      "next_step": "Applicant must upload the requested documents.",
+      "assigned_office": "Field Permits Unit",
+      "applicant": {
+        "id": "public-alex",
+        "name": "Alex Chen",
+        "date_of_birth": "1976-07-23",
+        "mailing_address": "114 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000169",
+      "program": "benefits",
+      "case_type": "Survivor benefit claim",
+      "status": "decided",
+      "opened_date": "2026-04-07",
+      "last_updated": "2026-11-07T14:09:00Z",
+      "next_step": "Decision letter mailed.",
+      "assigned_office": "Regional Benefits Office 4",
+      "applicant": {
+        "id": "public-priya",
+        "name": "Priya Patel",
+        "date_of_birth": "1988-01-30",
+        "mailing_address": "121 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000176",
+      "program": "grants",
+      "case_type": "Small business grant application",
+      "status": "closed",
+      "opened_date": "2026-05-09",
+      "last_updated": "2026-10-09T14:12:00Z",
+      "next_step": "No further action.",
+      "assigned_office": "Office of Grants Management",
+      "applicant": {
+        "id": "public-morgan",
+        "name": "Morgan Lee",
+        "date_of_birth": "1969-09-15",
+        "mailing_address": "128 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000213",
+      "program": "permits",
+      "case_type": "Commercial filming permit",
+      "status": "received",
+      "opened_date": "2026-06-11",
+      "last_updated": "2026-11-11T14:15:00Z",
+      "next_step": "Intake review by the program office.",
+      "assigned_office": "Field Permits Unit",
+      "applicant": {
+        "id": "public-jordan",
+        "name": "Jordan Rivera",
+        "date_of_birth": "1984-03-12",
+        "mailing_address": "135 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000222",
+      "program": "benefits",
+      "case_type": "Disability benefit claim",
+      "status": "in_review",
+      "opened_date": "2026-07-13",
+      "last_updated": "2026-10-13T14:18:00Z",
+      "next_step": "Adjudicator review in progress.",
+      "assigned_office": "Regional Benefits Office 4",
+      "applicant": {
+        "id": "public-sam",
+        "name": "Sam Okafor",
+        "date_of_birth": "1991-11-02",
+        "mailing_address": "142 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000248",
+      "program": "grants",
+      "case_type": "Small business grant application",
+      "status": "awaiting_documents",
+      "opened_date": "2026-08-15",
+      "last_updated": "2026-11-15T14:21:00Z",
+      "next_step": "Applicant must upload the requested documents.",
+      "assigned_office": "Office of Grants Management",
+      "applicant": {
+        "id": "public-alex",
+        "name": "Alex Chen",
+        "date_of_birth": "1976-07-23",
+        "mailing_address": "149 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000288",
+      "program": "permits",
+      "case_type": "Special use permit",
+      "status": "decided",
+      "opened_date": "2026-09-17",
+      "last_updated": "2026-10-17T14:24:00Z",
+      "next_step": "Decision letter mailed.",
+      "assigned_office": "Field Permits Unit",
+      "applicant": {
+        "id": "public-priya",
+        "name": "Priya Patel",
+        "date_of_birth": "1988-01-30",
+        "mailing_address": "156 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000294",
+      "program": "benefits",
+      "case_type": "Survivor benefit claim",
+      "status": "closed",
+      "opened_date": "2026-01-19",
+      "last_updated": "2026-11-19T14:27:00Z",
+      "next_step": "No further action.",
+      "assigned_office": "Regional Benefits Office 4",
+      "applicant": {
+        "id": "public-morgan",
+        "name": "Morgan Lee",
+        "date_of_birth": "1969-09-15",
+        "mailing_address": "163 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000329",
+      "program": "grants",
+      "case_type": "Small business grant application",
+      "status": "received",
+      "opened_date": "2026-02-21",
+      "last_updated": "2026-10-21T14:30:00Z",
+      "next_step": "Intake review by the program office.",
+      "assigned_office": "Office of Grants Management",
+      "applicant": {
+        "id": "public-jordan",
+        "name": "Jordan Rivera",
+        "date_of_birth": "1984-03-12",
+        "mailing_address": "170 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000345",
+      "program": "permits",
+      "case_type": "Commercial filming permit",
+      "status": "in_review",
+      "opened_date": "2026-03-23",
+      "last_updated": "2026-11-23T14:33:00Z",
+      "next_step": "Adjudicator review in progress.",
+      "assigned_office": "Field Permits Unit",
+      "applicant": {
+        "id": "public-sam",
+        "name": "Sam Okafor",
+        "date_of_birth": "1991-11-02",
+        "mailing_address": "177 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000350",
+      "program": "benefits",
+      "case_type": "Disability benefit claim",
+      "status": "awaiting_documents",
+      "opened_date": "2026-04-25",
+      "last_updated": "2026-10-25T14:36:00Z",
+      "next_step": "Applicant must upload the requested documents.",
+      "assigned_office": "Regional Benefits Office 4",
+      "applicant": {
+        "id": "public-alex",
+        "name": "Alex Chen",
+        "date_of_birth": "1976-07-23",
+        "mailing_address": "184 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    },
+    {
+      "case_id": "CS-2026-000358",
+      "program": "grants",
+      "case_type": "Small business grant application",
+      "status": "decided",
+      "opened_date": "2026-05-27",
+      "last_updated": "2026-11-27T14:39:00Z",
+      "next_step": "Decision letter mailed.",
+      "assigned_office": "Office of Grants Management",
+      "applicant": {
+        "id": "public-priya",
+        "name": "Priya Patel",
+        "date_of_birth": "1988-01-30",
+        "mailing_address": "191 Example Street, Springfield, ST 00000"
+      },
+      "notes": []
+    }
+  ]
+}

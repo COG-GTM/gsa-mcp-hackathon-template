@@ -1,0 +1,44 @@
+{
+  "_comment": "Synthetic identities and clients for the mock identity provider. Nothing here is a real person, credential or system.",
+  "users": {
+    "public-jordan": {
+      "door": "public",
+      "email": "jordan.rivera@example.com",
+      "acr": "urn:acr.login.gov:auth-only",
+      "amr": ["pwd", "otp", "mfa"]
+    },
+    "public-sam": {
+      "door": "public",
+      "email": "sam.okafor@example.com",
+      "acr": "urn:acr.login.gov:auth-only",
+      "amr": ["pwd", "otp", "mfa"]
+    },
+    "staff-casey": {
+      "door": "staff",
+      "email": "casey.nguyen@agency.example.gov",
+      "acr": "http://idmanagement.gov/ns/assurance/aal/2?hspd12=true",
+      "amr": ["sc", "pin", "mfa"]
+    }
+  },
+  "clients": {
+    "demo-mcp-client": {
+      "type": "public",
+      "redirect_uris": ["http://localhost:8976/callback"],
+      "grants": ["authorization_code"],
+      "scopes": ["cases:read", "cases:write"]
+    },
+    "case-status-mcp-server": {
+      "type": "confidential",
+      "secret": "mock-mcp-server-secret",
+      "grants": ["urn:ietf:params:oauth:grant-type:token-exchange"],
+      "scopes": ["cases:read", "cases:write"]
+    },
+    "status-agent": {
+      "type": "confidential",
+      "door": "service",
+      "secret": "mock-status-agent-secret",
+      "grants": ["client_credentials"],
+      "scopes": ["cases:read"]
+    }
+  }
+}

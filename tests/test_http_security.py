@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 import pytest
 
-from example_server import utils
+from case_status_server import utils
 
 
 @pytest.mark.parametrize(
@@ -63,9 +63,7 @@ class _FakeClient:
             return None
 
     def stream(self, method: str, path: str, **kwargs: Any) -> _Stream:
-        self.response.request = httpx.Request(
-            method, f"https://api.example.gov/v1/{path}"
-        )
+        self.response.request = httpx.Request(method, f"{utils.API_BASE_URL}{path}")
         return self._Stream(self.response)
 
 

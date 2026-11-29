@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     )
 
     # ── Transport ─────────────────────────────────────────────────────────────
-    # "stdio"           — local subprocess (Claude Desktop / Claude Code / Zed)
-    # "streamable-http" — remote HTTP server (containers, cloud deploys)
+    # "stdio"          : local subprocess (Claude Desktop / Claude Code / Zed)
+    # "streamable-http": remote HTTP server (containers, cloud deploys)
     #
     # NOTE: app.py also auto-selects HTTP when a platform injects DATABRICKS_APP_PORT
     # or PORT, so you usually do NOT need to set this on a cloud host.
@@ -28,12 +28,11 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
 
-    # ── Dataset API keys ──────────────────────────────────────────────────────
-    # Add a typed field for each API key your tools need, then read it from
-    # `settings.<field>` in your tool. Document the matching env var in
-    # `.env.example`. Example:
-    #
-    #   example_api_key: str = ""   # ← set EXAMPLE_API_KEY in the environment
+    # ── Case status API ───────────────────────────────────────────────────────
+    # Origin of the agency case status API (the mock in mocks/case_api locally).
+    case_api_base_url: str = "http://localhost:9100/v1/"
+    # Service key the server uses for every call to the case status API.
+    case_api_key: str = "local-dev-service-key"
 
 
 settings = Settings()

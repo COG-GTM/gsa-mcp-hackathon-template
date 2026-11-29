@@ -1,189 +1,111 @@
-# GSA MCP Hackathon — Server Template
+# Agency Case Status MCP server
 
-A ready-to-run starter for building a [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server in Python, plus deployment kits for **IBM Cloud (watsonx Orchestrate)** and **Databricks**.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets an AI assistant look up the status of agency cases (benefit claims, grant applications, permits) and add notes to a case file.
 
-Built with [FastMCP](https://github.com/jlowin/fastmcp) and [uv](https://docs.astral.sh/uv/). If you have never built an MCP server before, start with **[QUICKSTART.md](QUICKSTART.md)**.
+Built for the GSA MCP hackathon from [GSA-TTS/mcp-hackathon-template](https://github.com/GSA-TTS/mcp-hackathon-template) with [FastMCP](https://github.com/jlowin/fastmcp) and [uv](https://docs.astral.sh/uv/).
 
----
+This is a prototype. The case status API behind it is a mock that lives in this repository, and every case, person and address in it is invented.
 
-## What is an MCP server?
+## Data-access tier
 
-An MCP server exposes **tools** (functions the model can call), **prompts** (reusable conversation starters), and **resources** (data the model can read) to an AI client such as Claude Desktop, Claude Code, or an agent platform like watsonx Orchestrate. You write the tools; the client's model decides when to call them.
+Tier 3: controlled data. A real case system needs to know who is asking and whether they were approved in advance to see a case. See "Access today" below for how far the prototype gets.
 
-This template gives you a working server with one example of each, so you can replace the examples with your own service and deploy.
+## Tools
 
----
+| Tool | What it does | Writes? |
+|---|---|---|
+| `case_search` | List cases, filtered by status and program office, with pagination | No |
+| `case_get_status` | Status, next step and assigned office for one case | No |
+| `case_add_note` | Add a note to a case file | Yes |
 
-## Repo structure
+There is also one prompt (`explain_case_status`) and two reference resources (`case://reference/statuses`, `case://reference/programs`).
 
-```
-mcp-hackathon-template/
-├── README.md                  # This file
-├── QUICKSTART.md              # 5-minute clone → run → connect walkthrough
-├── main.py                    # Local entry point (uv run python main.py)
-├── pyproject.toml             # Package + dependencies (uv)
-├── requirements.txt           # Mirror of runtime deps (for buildpack hosts)
-├── Dockerfile                 # Container image (streamable-HTTP, port 8080)
-├── manifest.yaml              # cloud.gov (Cloud Foundry) deploy
-├── server.json                # MCP registry metadata
-├── .env.example               # Copy to .env for local dev
-├── .github/workflows/ci.yml   # Lint + test on push/PR
-├── docs/                      # Vendor-contributed reference materials
-├── src/
-│   └── example_server/        # ← rename to your service
-│       ├── app.py             # Thin entry point: builds FastMCP, picks transport
-│       ├── config.py          # Settings from env vars / .env
-│       ├── models.py          # Pydantic models & enums for tool params
-│       ├── utils.py           # Shared helpers (HTTP client, pagination)
-│       ├── routes.py          # HTTP-only routes (/health, /version)
-│       ├── tools/             # ONE FILE PER TOOL
-│       │   ├── __init__.py    #   register_tools(mcp) aggregator
-│       │   └── example_tool.py
-│       ├── prompts/
-│       │   ├── __init__.py    #   register_prompts(mcp) aggregator
-│       │   └── example.py
-│       └── resources/
-│           ├── __init__.py    #   register_resources(mcp) aggregator
-│           └── example.py
-├── tests/                     # Import + registration smoke tests
-├── eval/                      # Stub → build a Phoenix eval harness (see mcp-eval skill)
-└── deploy/
-    ├── README.md              # Which deployment kit to use
-    ├── ibm/                   # watsonx Orchestrate: 3 kits (see below)
-    └── databricks/            # Databricks Apps kit
-```
+## Run it
 
----
-
-## Getting started
-
-### Prerequisites
-- [uv](https://docs.astral.sh/uv/) — `pip install uv` or `brew install uv`
-
-### Install and run
+Prerequisite: [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cp .env.example .env
-uv sync
+uv sync --group dev
+
+# Terminal 1: the mock case status API
+uv run uvicorn mocks.case_api.app:app --port 9100
+
+# Terminal 2: the MCP server (stdio by default; set PORT=8080 for HTTP at /mcp)
 uv run python main.py
 ```
 
-The server starts in **stdio** mode — it talks JSON-RPC over stdin/stdout, which is how local clients (Claude Desktop, Claude Code) launch it. See [QUICKSTART.md](QUICKSTART.md) to connect a client.
-
-### Verify
+Or run everything in containers:
 
 ```bash
-uv sync --group dev
-uv run pytest tests/ -v      # tests
-uv run ruff check .          # lint
+docker compose up --build
+# MCP server on http://localhost:8080/mcp, case API on :9100, identity provider on :9000
 ```
 
----
+See [QUICKSTART.md](QUICKSTART.md) to connect a client.
 
-## The one-tool-per-file pattern
+## Test
 
-Each tool lives in its own file under `src/example_server/tools/` and exposes a `register(mcp)` function. `tools/__init__.py` calls each one from a single `register_tools(mcp)`. This keeps the tool list scannable and lets you add or remove an integration by touching two files.
-
-**Step 1 — create `src/example_server/tools/my_tool.py`:**
-
-```python
-from typing import Annotated
-from urllib.parse import quote
-from fastmcp import FastMCP
-
-from example_server.utils import fetch_json
-
-
-def register(mcp: FastMCP) -> None:
-    @mcp.tool(
-        name="example_get_thing",
-        annotations={
-            "title": "Get a thing",
-            "readOnlyHint": True,
-            "destructiveHint": False,
-            "idempotentHint": True,
-            "openWorldHint": True,
-        },
-    )
-    async def get_thing(thing_id: Annotated[str, "The ID to fetch."]) -> dict:
-        """One-line summary. Document the data source, its update cadence,
-        and the return shape here — the model reads this docstring."""
-        safe_id = quote(thing_id, safe="")
-        return await fetch_json(f"things/{safe_id}")
+```bash
+uv run pytest tests/ -v
+uv run ruff check .
 ```
 
-**Step 2 — wire it up in `tools/__init__.py`:**
+Tests run offline. The mock case API and the mock identity provider are mounted in process, so no network or external account is needed.
 
-```python
-from example_server.tools import example_tool, my_tool
+## Repository layout
 
-def register_tools(mcp) -> None:
-    example_tool.register(mcp)
-    my_tool.register(mcp)  # ← add this line
+```
+src/case_status_server/   The MCP server (one file per tool under tools/)
+mocks/case_api/           Mock agency case status API and its synthetic data (cases.json)
+mocks/idp/                Mock identity provider (identities.json)
+tests/                    Tool tests, mock tests, template security tests
+docker-compose.yml        Server, mock API and mock identity provider together
+eval/                     Evaluation harness (not built yet)
+deploy/                   Deployment kits from the template
 ```
 
-**Step 3 — add any API key** as a typed field in `config.py` and document the env var in `.env.example`.
+## The mock case status API
 
-Prompts (`prompts/`) and resources (`resources/`) follow the exact same `register(mcp)` + aggregator pattern.
+`mocks/case_api` stands in for an agency back end. It accepts either of two credentials:
 
----
+- `X-Api-Key`: one shared service key. The caller sees every case, and the API cannot tell who is really asking.
+- `Authorization: Bearer <token>`: a token from the identity provider, addressed to the API. The API then applies its own rules. A member of the public sees their own cases. Staff and agents see the programs they have prior approval for (`approvals` in `cases.json`). Writing needs the `cases:write` scope.
 
-## Rename the package
+## The mock identity provider
 
-Before publishing your server, rename `example_server` to your service (e.g. `census_mcp`):
+No Login.gov sandbox account was available for the hackathon, so `mocks/idp` is a small OAuth 2.1 authorization server that runs locally, in tests and in a container. It issues signed tokens, each addressed to exactly one audience, and supports:
 
-1. Rename the folder `src/example_server/` → `src/<your_name>/`.
-2. Update `pyproject.toml`: the `[project].name`, `[project.scripts]`, and `[tool.hatch.build.targets.wheel].packages`.
-3. Find-and-replace `example_server` across `src/`, `tests/`, `main.py`, `Dockerfile`, and `manifest.yaml`.
+- authorization code with Proof Key for Code Exchange (PKCE), for a person
+- client credentials, for an agent with its own service identity
+- token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)), for a server that needs a second token to call an upstream API on behalf of the caller
 
----
+Which sign-in a caller used is configuration, not code. `mocks/idp/identities.json` holds one sample identity per federal option:
 
-## Tool design tips (federal data)
+| Caller | Federal option | In the mock |
+|---|---|---|
+| Member of the public | [Login.gov](https://developers.login.gov/) | `public-jordan`, `public-sam` |
+| Federal staff or contractor | Agency identity provider backed by Personal Identity Verification (PIV) cards | `staff-casey` |
+| Another agent, no person present | A service identity of its own | `status-agent` |
 
-- **Return structured data, not prose.** Return dicts/lists with consistent keys and let the model narrate.
-- **Document freshness.** Federal datasets lag; state the update frequency and "as-of" date in the docstring.
-- **Expose pagination.** Use `PaginationParams` / `paginate()` from `utils.py`, and return `has_more` / `next_offset`.
-- **Use explicit timeouts.** `utils.fetch_json` defaults to 30s.
-- **Actionable errors.** Return an error dict with a `hint`, not a raw stack trace.
-- **Constrain outbound requests.** Keep API origins in operator-controlled code or configuration, pass only validated relative paths to `fetch_json`, and encode path segments. Never pass a tool-supplied URL directly to an HTTP client.
-- **Treat redirects and DNS as security boundaries.** Redirects are disabled by default. A server that must fetch caller-supplied URLs needs connection-time IP validation on every hop plus network egress controls; a one-time DNS check is not sufficient.
-- **Keep sensitive data out of errors and logs.** Do not expose or log upstream bodies, headers, full URLs, query strings, credentials, stack traces, SSNs, dates of birth, or addresses.
+To use a real provider, point the issuer and key settings at it instead of the mock. One caveat for Login.gov: its access token is only for Login.gov's own user info endpoint, so it cannot be presented to this server directly. An authorization server in front of this server (GSA's gateway, or an agency identity broker) signs the person in with Login.gov and issues the token this server receives.
 
----
+The signing key is generated at startup. There is no private key in the repository. Client secrets in `identities.json` are test values for the mock only.
 
-## Deploying
+## Access today
 
-Local development uses stdio. To share your server with an agent platform, deploy it and register it. See **[deploy/README.md](deploy/README.md)** for a chooser, then:
+This is the prototype approach and it is not suitable for real controlled data:
 
-- **IBM watsonx Orchestrate** — [deploy/ibm/](deploy/ibm/) (three kits: local stdio toolkit, Code Engine build-from-Git, and prebuilt image).
-- **Databricks Apps** — [deploy/databricks/](deploy/databricks/).
+- The `/mcp` endpoint does not check who is calling.
+- The server calls the case API with one shared service key (`CASE_API_KEY`), so every caller gets everything the server can see, and the case API's own records show the server as the caller.
+- The mock identity provider is in the repository but the server does not use it yet.
 
-Both read the same server code; `app.py` automatically serves HTTP when the platform injects a port.
+## Not done yet
 
----
-
-## Partner reference materials
-
-The [`docs/`](docs/) directory contains educational reference materials that
-IBM and Databricks may contribute for hackathon participants. Vendor-contributed
-materials do not represent the views, positions, or policies of GSA or the
-United States Government.
-
-GSA does not endorse any commercial product, service, or enterprise referenced
-in these materials. Reference to a commercial product, service, or enterprise
-does not constitute or imply endorsement, recommendation, or favoring by GSA or
-the United States Government. These materials are provided for educational
-purposes only. See [`docs/README.md`](docs/README.md) for the complete notice and
-contribution guidance.
-
----
-
-## Evaluations
-
-Measuring how well an LLM can use your tools is the real test of server quality. This template intentionally does **not** ship an eval harness — see [eval/README.md](eval/README.md) for how to build one with the `mcp-eval` skill.
-
----
+- Evaluation harness (`eval/` is a stub)
+- Rate limiting
+- Deployment beyond the template's kits
 
 ## License
 
-[MIT](LICENSE). See [SECURITY.md](SECURITY.md) for the vulnerability disclosure policy and hackathon security notes.
+See [LICENSE](LICENSE).

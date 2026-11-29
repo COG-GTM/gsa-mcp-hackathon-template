@@ -1,4 +1,4 @@
-"""Prompts submodule — reusable conversation starters.
+"""Prompts submodule: reusable conversation starters.
 
 Prompts appear in the client UI as slash commands / preset starters. Each
 prompt module exposes a `register(mcp)` function; this file aggregates them
@@ -11,12 +11,12 @@ To add a prompt:
 
 from __future__ import annotations
 
-from example_server.prompts import example
+from case_status_server.prompts import case_update
 
 
 def register_prompts(mcp) -> None:
     """Register all prompts with the MCP server."""
-    example.register(mcp)
+    case_update.register(mcp)
 
 
 __all__ = ["register_prompts"]

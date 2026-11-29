@@ -28,5 +28,28 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
 
+    # Transport security (HTTP only)
+    # Hostnames this server answers to, comma separated, for example
+    # "datagov-catalog-mcp.app.cloud.gov". localhost is always allowed. A
+    # request for any other Host is refused with 421 Misdirected Request.
+    mcp_allowed_hosts: str = ""
+    # Browser origins allowed to call the server, comma separated, for example
+    # "https://agent.example.gov". A request from a page on any other origin
+    # is refused with 403. Requests with no Origin header (every client that is
+    # not a browser) are not affected.
+    mcp_allowed_origins: str = ""
+
+    @staticmethod
+    def _split(value: str) -> list[str]:
+        return [item.strip() for item in value.split(",") if item.strip()]
+
+    @property
+    def allowed_hosts(self) -> list[str]:
+        return self._split(self.mcp_allowed_hosts)
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return self._split(self.mcp_allowed_origins)
+
 
 settings = Settings()

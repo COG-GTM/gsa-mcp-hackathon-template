@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 
+import uvicorn
 from fastmcp import FastMCP
 
 from datagov_catalog_mcp.config import settings
@@ -43,27 +44,51 @@ register_resources(mcp)
 register_routes(mcp)
 
 
-def main() -> None:
-    """Start the server, choosing a transport based on the environment.
+PROBE_PATHS = {"/health", "/version"}
 
-    Precedence:
-      1. A platform-injected port (Databricks `DATABRICKS_APP_PORT` or a generic
-         `PORT`) → run HTTP on that port. Cloud hosts set this for you.
-      2. `MCP_TRANSPORT=streamable-http` in the environment → run HTTP on
-         `MCP_HOST`:`MCP_PORT` (see config.py / .env).
-      3. Otherwise → stdio, which is how local clients (Claude Desktop, Claude
-         Code, Zed) launch the server as a subprocess.
+
+def http_app():
+    """Build the HTTP app with Host and Origin checks on.
+
+    FastMCP ships with these checks off. Without them, a web page on any site
+    can point a visitor's browser at this server (DNS rebinding), and the MCP
+    specification requires servers to validate Origin for that reason.
+
+    A request whose Host is not on the allowlist gets 421 Misdirected Request.
+    A request whose Origin is not on the allowlist gets 403. localhost is
+    always allowed.
+    """
+    guarded = mcp.http_app(
+        host_origin_protection=True,
+        allowed_hosts=settings.allowed_hosts,
+        allowed_origins=settings.allowed_origins,
+    )
+
+    async def app(scope, receive, send):
+        # Platform health checks call the container by IP address, not by
+        # hostname. The probe routes return no MCP data, so they skip the
+        # Host check. The Origin check still applies to them.
+        if scope["type"] == "http" and scope["path"] in PROBE_PATHS:
+            headers = [(k, v) for k, v in scope["headers"] if k != b"host"]
+            scope = {**scope, "headers": [(b"host", b"localhost"), *headers]}
+        await guarded(scope, receive, send)
+
+    return app
+
+
+def main() -> None:
+    """Run the server, choosing a transport based on the environment.
+
+    A platform port (PORT or DATABRICKS_APP_PORT) or
+    MCP_TRANSPORT=streamable-http serves HTTP. Otherwise the server runs over
+    stdio, which is how local clients launch it.
     """
     platform_port = os.getenv("DATABRICKS_APP_PORT") or os.getenv("PORT")
 
     if platform_port:
-        mcp.run(transport="http", host="0.0.0.0", port=int(platform_port))
+        uvicorn.run(http_app(), host="0.0.0.0", port=int(platform_port))
     elif settings.mcp_transport == "streamable-http":
-        mcp.run(
-            transport="streamable-http",
-            host=settings.mcp_host,
-            port=settings.mcp_port,
-        )
+        uvicorn.run(http_app(), host=settings.mcp_host, port=settings.mcp_port)
     else:
         mcp.run(transport="stdio")
 

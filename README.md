@@ -55,6 +55,10 @@ docker build -t datagov-catalog-mcp .
 docker run -p 8080:8080 datagov-catalog-mcp           # serves http://localhost:8080/mcp
 ```
 
+## Run behind a hostname
+
+Over HTTP the server checks the `Host` and `Origin` headers. Set `MCP_ALLOWED_HOSTS` to the public hostname, or every request for that hostname gets `421 Misdirected Request`. See [deploy/cloud-gov/README.md](deploy/cloud-gov/README.md).
+
 ## Test
 
 ```bash
@@ -89,7 +93,6 @@ This is where we stopped at the end of the hackathon.
 - Search returns Markdown text and the first page only.
 - Tool results do not say where the data came from or how fresh it is.
 - No rate limiting. Every tool call goes straight to Data.gov.
-- Only tested on localhost. Not yet deployed behind a real hostname.
 - `/health` reports that the process is up. It does not check Data.gov.
 - `server.json` and `SECURITY.md` still hold template placeholders.
 - No evaluation of how well a model uses the tools.

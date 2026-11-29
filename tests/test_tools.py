@@ -135,3 +135,14 @@ async def test_get_dataset_accepts_a_landing_page_object(catalog):
     assert data["landing_page"] == "http://www.sc.egov.usda.gov/data/data_files.html"
     assert data["license"]
     assert data["update_frequency"]
+
+
+@pytest.mark.asyncio
+async def test_get_dataset_accepts_a_list_of_contacts(catalog):
+    """Some publishers send contactPoint as a list, not one object."""
+    result = await call(
+        "datagov_get_dataset", {"dataset": "transportation-satellite-accounts-table"}
+    )
+    assert (
+        result.structured_content["slug"] == "transportation-satellite-accounts-table"
+    )

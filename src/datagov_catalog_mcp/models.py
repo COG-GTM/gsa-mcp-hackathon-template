@@ -72,7 +72,8 @@ class DatasetDetail(BaseModel):
     identifier: str | None
     license: str | None
     update_frequency: str | None = Field(
-        description="How often the publisher says it updates the data (ISO 8601)."
+        description="How often the publisher says it updates the data, as the "
+        "publisher wrote it. Often an ISO 8601 interval such as R/P1Y."
     )
     access_level: str | None
     issued: str | None

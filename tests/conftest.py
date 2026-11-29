@@ -41,6 +41,8 @@ def _route(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=load_fixture("dataset_ca_broadband_map.json"))
     if path == "dataset/usda-rural-development-rd-property-eligibility-broadband":
         return httpx.Response(200, json=load_fixture("dataset_usda_broadband.json"))
+    if path == "dataset/transportation-satellite-accounts-table":
+        return httpx.Response(200, json=load_fixture("dataset_contact_list.json"))
     if path.startswith("dataset/"):
         return httpx.Response(404, json=load_fixture("dataset_not_found.json"))
     if path == "organizations":

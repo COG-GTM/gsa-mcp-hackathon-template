@@ -12,7 +12,7 @@ Status: hackathon prototype. See [Known gaps](#known-gaps).
 |------|--------------|
 | `datagov_search_datasets` | Keyword search across the catalog, with an optional organization filter. |
 | `datagov_get_dataset` | Description, contact, license and file links for one dataset, by slug. |
-| `datagov_list_organizations` | Every organization that publishes to Data.gov, with dataset counts. |
+| `datagov_list_organizations` | Organizations that publish to Data.gov, with dataset counts, 25 per page. |
 
 Every tool returns a typed object with a fixed set of keys (see `src/datagov_catalog_mcp/models.py`):
 

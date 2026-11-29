@@ -1,0 +1,118 @@
+{
+ "aggregations": null,
+ "results": [
+  {
+   "_score": 0.0,
+   "_sort": null,
+   "access_level": "public",
+   "dcat": {
+    "@type": "Dataset",
+    "accessLevel": "public",
+    "bureauCode": [
+     "021:00"
+    ],
+    "contactPoint": [
+     {
+      "@type": "Kind",
+      "fn": "Bureau of Transportation Statistics",
+      "hasEmail": "mailto:bts@dot.gov"
+     }
+    ],
+    "description": "The Transportation Satellite Accounts (TSAs) provide a means for measuring the contribution of transportation services to the national economy. Prior to the TSAs, the magnitude of transportation services had long been underestimated, as most national measures counted only the value of for-hire services. Measurement of services provided only by for-hire firms misses the sizable contribution of transportation services that take place within nontransportation industries, termed as in-house transportation.\r\n\r\nTo more accurately measure transportation services, the Bureau of Transportation Statistics (BTS) of the U.S. Department of Transportation and the Bureau of Economic Analysis (BEA) of the U.S. Department of Commerce, jointly developed the Transportation Satellite Accounts (TSAs). The TSAs, as a supplement to the U.S. Input-Output (I-O) Accounts, measure the contribution of both for-hire and in-house transportation. The TSAs include all seven of the for-hire transportation industries reported in the U.S. I-O accounts and four in-house transportation modes.",
+    "distribution": [
+     {
+      "@type": "Distribution",
+      "accessURL": "https://data.transportation.gov/d/5yqg-88j3",
+      "describedBy": "{\"@type\": \"Standard\", \"accessURL\": \"https://data.transportation.gov/api/views/5yqg-88j3/columns.json\", \"title\": \"Columns for this asset\"}",
+      "downloadURL": "https://data.transportation.gov/api/v3/views/5yqg-88j3/query.json?accessType=DOWNLOAD",
+      "mediaType": "application/json",
+      "modified": "2026-11-06"
+     },
+     {
+      "@type": "Distribution",
+      "accessURL": "https://data.transportation.gov/d/5yqg-88j3",
+      "describedBy": "{\"@type\": \"Standard\", \"accessURL\": \"https://data.transportation.gov/api/views/5yqg-88j3/columns.xml\", \"title\": \"Columns for this asset\"}",
+      "downloadURL": "https://data.transportation.gov/api/v3/views/5yqg-88j3/query.xml?accessType=DOWNLOAD",
+      "mediaType": "application/xml",
+      "modified": "2026-11-06"
+     },
+     {
+      "@type": "Distribution",
+      "accessURL": "https://data.transportation.gov/d/5yqg-88j3",
+      "downloadURL": "https://data.transportation.gov/api/v3/views/5yqg-88j3/export.csv?accessType=DOWNLOAD",
+      "mediaType": "text/csv",
+      "modified": "2026-11-06"
+     }
+    ],
+    "identifier": "https://data.transportation.gov/api/views/5yqg-88j3",
+    "keyword": [
+     "contribution of transportation",
+     "economics",
+     "gross domestic product",
+     "satellite accounts",
+     "transportation",
+     "value of transportation"
+    ],
+    "landingPage": {
+     "@type": "Document",
+     "accessURL": "https://data.transportation.gov/d/5yqg-88j3",
+     "description": "Transportation Satellite Accounts Table - Dataset Home",
+     "issued": "2020-04-02",
+     "publisher": "[{\"@id\": \"https://data.transportation.gov/user/2zpf-yds6\", \"@type\": \"Organization\", \"name\": \"Bureau of Transportation Statistics\"}]",
+     "title": "Transportation Satellite Accounts Table - Dataset Home"
+    },
+    "license": "https://www.usa.gov/government-works",
+    "modified": "2026-11-06",
+    "programCode": [
+     "021:053"
+    ],
+    "publisher": {
+     "@id": "https://data.transportation.gov/user/2zpf-yds6",
+     "@type": "Organization",
+     "name": "Bureau of Transportation Statistics"
+    },
+    "title": "Transportation Satellite Accounts Table"
+   },
+   "description": "The Transportation Satellite Accounts (TSAs) provide a means for measuring the contribution of transportation services to the national economy. Prior to the TSAs, the magnitude of transportation services had long been underestimated, as most national measures counted only the value of for-hire services. Measurement of services provided only by for-hire firms misses the sizable contribution of transportation services that take place within nontransportation industries, termed as in-house transportation.\r\n\r\nTo more accurately measure transportation services, the Bureau of Transportation Statistics (BTS) of the U.S. Department of Transportation and the Bureau of Economic Analysis (BEA) of the U.S. Department of Commerce, jointly developed the Transportation Satellite Accounts (TSAs). The TSAs, as a supplement to the U.S. Input-Output (I-O) Accounts, measure the contribution of both for-hire and in-house transportation. The TSAs include all seven of the for-hire transportation industries reported in the U.S. I-O accounts and four in-house transportation modes.",
+   "distribution_titles": [],
+   "harvest_record": "https://catalog.data.gov/harvest_record/6d7a3045-c918-4112-8654-51fdb8b01bee",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/6d7a3045-c918-4112-8654-51fdb8b01bee/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://data.transportation.gov/api/views/5yqg-88j3",
+   "keyword": [
+    "contribution of transportation",
+    "economics",
+    "gross domestic product",
+    "satellite accounts",
+    "transportation",
+    "value of transportation"
+   ],
+   "last_harvested_date": "2026-11-06T22:57:06.585724",
+   "organization": {
+    "aliases": [
+     "dept"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "c549d5ce-2b93-4397-ab76-aa2b31d9983a",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/dot.png",
+    "name": "Department of Transportation",
+    "organization_type": "Federal Government",
+    "slug": "dot"
+   },
+   "parent_identifier": null,
+   "popularity": 21,
+   "publisher": "Bureau of Transportation Statistics",
+   "slug": "transportation-satellite-accounts-table",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [],
+   "title": "Transportation Satellite Accounts Table",
+   "type": "dataset"
+  }
+ ],
+ "search_after": null,
+ "total": 1
+}

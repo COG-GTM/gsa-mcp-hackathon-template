@@ -61,6 +61,10 @@ def register(mcp: FastMCP) -> None:
         item = payload["results"][0]
         dcat = item.get("dcat") or {}
         contact = dcat.get("contactPoint") or {}
+        if isinstance(contact, list):  # some publishers list several contacts
+            contact = next((c for c in contact if isinstance(c, dict)), {})
+        elif not isinstance(contact, dict):
+            contact = {}
         return DatasetDetail(
             slug=item["slug"],
             title=item["title"],
@@ -75,8 +79,8 @@ def register(mcp: FastMCP) -> None:
             issued=dcat.get("issued"),
             modified=dcat.get("modified"),
             last_harvested=item.get("last_harvested_date"),
-            contact_name=contact.get("fn"),
-            contact_email=(contact.get("hasEmail") or "").removeprefix("mailto:")
+            contact_name=_text(contact.get("fn")),
+            contact_email=(_text(contact.get("hasEmail")) or "").removeprefix("mailto:")
             or None,
             landing_page=_url(dcat.get("landingPage")),
             distributions=[

@@ -1,5 +1,7 @@
 name: CI
 
+# Every job must pass before a pull request can merge.
+
 on:
   push:
     branches: [main, tier1-catalog]
@@ -31,3 +33,45 @@ jobs:
 
       - name: Run tests
         run: uv run pytest tests/ -v
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Check the lockfile matches pyproject.toml
+        run: uv lock --check
+
+      - name: Scan locked dependencies for known vulnerabilities
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt -o locked.txt
+          uvx pip-audit==2.10.1 --requirement locked.txt --require-hashes --disable-pip
+
+  container-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t datagov-catalog-mcp:ci .
+
+      - name: Start the container and check /health
+        run: |
+          docker run -d --name server -p 8080:8080 datagov-catalog-mcp:ci
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/health
+          docker rm -f server
+
+      # Fails on a high or critical vulnerability that has a fix available.
+      - name: Scan the image for known vulnerabilities
+        uses: anchore/scan-action@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
+        with:
+          image: datagov-catalog-mcp:ci
+          severity-cutoff: high
+          only-fixed: true
+          fail-build: true
+          output-format: table

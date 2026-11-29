@@ -5,10 +5,8 @@ from __future__ import annotations
 import httpx
 import jwt
 import pytest
-from fastmcp import Client
 
 from case_status_server import utils
-from case_status_server.app import mcp
 from mocks.case_api import app as case_api
 
 
@@ -31,14 +29,8 @@ def upstream(monkeypatch) -> Recorder:
     return recorder
 
 
-async def call(name: str, arguments: dict | None = None) -> dict:
-    async with Client(mcp) as client:
-        result = await client.call_tool(name, arguments or {})
-    return result.structured_content
-
-
 async def test_the_clients_token_is_never_forwarded(sign_in, upstream):
-    client_token = sign_in("public-jordan")
+    client_token, call = sign_in("public-jordan")
 
     await call("case_search")
     await call("case_get_status", {"case_id": "CS-2026-000123"})
@@ -55,7 +47,7 @@ async def test_the_clients_token_is_never_forwarded(sign_in, upstream):
 
 
 async def test_the_upstream_token_is_addressed_to_the_case_api(sign_in, upstream):
-    client_token = sign_in("public-jordan")
+    client_token, call = sign_in("public-jordan")
     await call("case_get_status", {"case_id": "CS-2026-000123"})
 
     sent = upstream.requests[0].headers["authorization"].removeprefix("Bearer ")
@@ -68,29 +60,29 @@ async def test_the_upstream_token_is_addressed_to_the_case_api(sign_in, upstream
 
 
 async def test_the_case_api_sees_the_real_caller(sign_in):
-    sign_in("staff-casey")
+    _, call = sign_in("staff-casey")
     await call("case_get_status", {"case_id": "CS-2026-000123"})
     assert case_api.ACCESS_LOG[-1]["subject"] == "staff-casey"
     assert case_api.ACCESS_LOG[-1]["via"] == "case-status-mcp-server"
 
 
 async def test_each_caller_sees_only_what_they_are_approved_for(sign_in):
-    sign_in("public-jordan")
+    _, call = sign_in("public-jordan")
     assert (await call("case_search"))["total"] == 3
 
-    sign_in("staff-casey")
+    _, call = sign_in("staff-casey")
     staff = await call("case_search", {"pagination": {"limit": 100}})
     assert {case["program"] for case in staff["items"]} == {"benefits", "grants"}
 
-    sign_in("status-agent", scope="cases:read")
+    _, call = sign_in("status-agent", scope="cases:read")
     agent = await call("case_search")
     assert {case["program"] for case in agent["items"]} == {"permits"}
 
-    sign_in("public-sam")
+    _, call = sign_in("public-sam")
     assert "error" in await call("case_get_status", {"case_id": "CS-2026-000123"})
 
 
 async def test_no_caller_means_no_upstream_call(upstream):
-    result = await call("case_search")
-    assert result["error"] == "Sign in to use the case system."
+    with pytest.raises(utils.UpstreamServiceError, match="Sign in"):
+        await utils.fetch_json("cases")
     assert upstream.requests == []

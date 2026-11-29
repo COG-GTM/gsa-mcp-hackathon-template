@@ -7,9 +7,14 @@ process, so no socket is opened and no external account is needed.
 from __future__ import annotations
 
 import httpx
+import httpx2
 import pytest
+from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
 
 from case_status_server import upstream_identity, utils
+from case_status_server.app import mcp
+from case_status_server.auth import build_auth
 from mocks.case_api import app as case_api
 from mocks.idp import app as idp
 
@@ -46,11 +51,22 @@ async def idp_client():
 MCP_RESOURCE = "http://localhost:8080/mcp"
 
 
-@pytest.fixture
-def sign_in(monkeypatch):
-    """Make the current request's caller a given identity from the mock."""
+@pytest.fixture(autouse=True)
+def keys_from_mock_idp(monkeypatch):
+    """Let the server fetch the identity provider's signing keys in process."""
+    jwks_client = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=idp.app))
+    monkeypatch.setattr(mcp, "auth", build_auth(jwks_client))
 
-    def _sign_in(subject: str, scope: str = "cases:read cases:write") -> str:
+
+@pytest.fixture
+def sign_in():
+    """Sign in as an identity from the mock and return (token, call).
+
+    ``call(tool, arguments)`` calls a tool the way an MCP client does: over
+    HTTP, with the token in the Authorization header.
+    """
+
+    def _sign_in(subject: str, scope: str = "cases:read cases:write"):
         door = idp.USERS.get(subject, idp.CLIENTS.get(subject, {})).get("door")
         token = idp.mint_token(
             subject=subject,
@@ -59,7 +75,22 @@ def sign_in(monkeypatch):
             client_id="demo-mcp-client",
             extra={"door": door},
         )
-        monkeypatch.setattr(upstream_identity, "caller_token", lambda: token)
-        return token
+
+        async def call(tool: str, arguments: dict | None = None) -> dict:
+            app = mcp.http_app()
+            transport = StreamableHttpTransport(
+                MCP_RESOURCE,
+                auth=token,
+                httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(
+                    transport=httpx2.ASGITransport(app=app), **kwargs
+                ),
+            )
+            async with app.router.lifespan_context(app), Client(transport) as client:
+                result = await client.call_tool(
+                    tool, arguments or {}, raise_on_error=False
+                )
+            return result.structured_content or {"error": result.content[0].text}
+
+        return token, call
 
     return _sign_in

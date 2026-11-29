@@ -3,24 +3,16 @@
 from __future__ import annotations
 
 import pytest
-from fastmcp import Client
-
-from case_status_server.app import mcp
 
 
-@pytest.fixture(autouse=True)
-def staff_caller(sign_in):
-    """These tests run as a staff member approved for benefits and grants."""
-    sign_in("staff-casey")
+@pytest.fixture
+def call(sign_in):
+    """Call tools as a staff member approved for benefits and grants."""
+    _, call = sign_in("staff-casey")
+    return call
 
 
-async def call(name: str, arguments: dict) -> dict:
-    async with Client(mcp) as client:
-        result = await client.call_tool(name, arguments)
-    return result.structured_content
-
-
-async def test_case_search_filters_and_paginates():
+async def test_case_search_filters_and_paginates(call):
     page = await call(
         "case_search", {"program": "benefits", "pagination": {"limit": 2}}
     )
@@ -31,25 +23,25 @@ async def test_case_search_filters_and_paginates():
     assert {item["program"] for item in page["items"]} == {"benefits"}
 
 
-async def test_case_search_by_status():
+async def test_case_search_by_status(call):
     page = await call("case_search", {"status": "awaiting_documents"})
     assert page["total"] == 2
     assert all(item["status"] == "awaiting_documents" for item in page["items"])
 
 
-async def test_case_get_status_returns_status_fields():
+async def test_case_get_status_returns_status_fields(call):
     case = await call("case_get_status", {"case_id": "CS-2026-000123"})
     assert case["status"] == "received"
     assert case["assigned_office"] == "Regional Benefits Office 4"
     assert "next_step" in case
 
 
-async def test_case_get_status_unknown_case_gives_a_hint():
+async def test_case_get_status_unknown_case_gives_a_hint(call):
     result = await call("case_get_status", {"case_id": "CS-2026-999999"})
     assert "error" in result and "hint" in result
 
 
-async def test_case_add_note_writes_to_the_case_file():
+async def test_case_add_note_writes_to_the_case_file(call):
     note = await call(
         "case_add_note", {"case_id": "CS-2026-000123", "text": "Called applicant."}
     )

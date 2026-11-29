@@ -81,7 +81,7 @@ async def fetch_json(
         credential = await upstream_headers()
     except NoCallerIdentityError:
         raise UpstreamServiceError("Sign in to use the case system.") from None
-    except (httpx.HTTPError, KeyError, ValueError):
+    except (httpx.HTTPError, KeyError, TypeError, ValueError):
         raise UpstreamServiceError(
             "The identity provider refused to issue a token for the case system."
         ) from None

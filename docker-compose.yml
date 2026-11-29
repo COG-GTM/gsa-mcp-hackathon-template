@@ -6,7 +6,7 @@ services:
     build: .
     command: ["uvicorn", "mocks.idp.app:app", "--host", "0.0.0.0", "--port", "9000"]
     environment:
-      IDP_ISSUER: http://idp:9000
+      IDP_ISSUER: http://localhost:9000
       IDP_EXCHANGE_SOURCE_AUDIENCE: http://localhost:8080/mcp
     ports: ["9000:9000"]
 
@@ -16,7 +16,8 @@ services:
     environment:
       CASE_API_KEY: local-dev-service-key
       CASE_API_AUDIENCE: http://case-api:9100
-      IDP_ISSUER: http://idp:9000
+      IDP_ISSUER: http://localhost:9000
+      IDP_JWKS_URI: http://idp:9000/jwks
     ports: ["9100:9100"]
     depends_on: [idp]
 
@@ -25,5 +26,8 @@ services:
     environment:
       CASE_API_BASE_URL: http://case-api:9100/v1/
       CASE_API_KEY: local-dev-service-key
+      MCP_RESOURCE_URL: http://localhost:8080/mcp
+      IDP_ISSUER: http://localhost:9000
+      IDP_JWKS_URI: http://idp:9000/jwks
     ports: ["8080:8080"]
-    depends_on: [case-api]
+    depends_on: [case-api, idp]

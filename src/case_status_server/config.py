@@ -34,5 +34,18 @@ class Settings(BaseSettings):
     # Service key the server uses for every call to the case status API.
     case_api_key: str = "local-dev-service-key"
 
+    # ── Authorization ─────────────────────────────────────────────────────────
+    # This server's resource identifier: the public URL of its /mcp endpoint.
+    # Tokens must be issued for exactly this audience.
+    mcp_resource_url: str = "http://localhost:8080/mcp"
+    # The identity provider that issues tokens for this server. Locally this is
+    # the mock in mocks/idp. In an agency it is the authorization server in
+    # front of the server (for example GSA's gateway or an agency identity
+    # broker), which signs people in with Login.gov or a Personal Identity
+    # Verification card and gives agents a service identity.
+    idp_issuer: str = "http://localhost:9000"
+    # Where to fetch the signing keys. Defaults to <idp_issuer>/jwks.
+    idp_jwks_uri: str | None = None
+
 
 settings = Settings()

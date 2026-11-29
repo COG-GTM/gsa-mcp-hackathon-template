@@ -21,6 +21,7 @@ import os
 
 from fastmcp import FastMCP
 
+from case_status_server.auth import build_auth
 from case_status_server.config import settings
 from case_status_server.prompts import register_prompts
 from case_status_server.resources import register_resources
@@ -35,6 +36,8 @@ mcp = FastMCP(
         "to list cases, case_get_status for one case, and case_add_note to "
         "write a note. Case numbers look like CS-2026-000123."
     ),
+    # Applies to the HTTP endpoint. Over stdio there is no network caller.
+    auth=build_auth(),
 )
 
 # Wire up everything the server exposes. Each aggregator lives in its submodule.

@@ -90,3 +90,15 @@ async def test_failed_lookup_is_recorded_as_an_error(sign_in, audit):
     await call("case_get_status", {"case_id": "CS-2026-000123"})
     assert audit.refresh()[-1]["outcome"] == "error"
     assert audit[-1]["user"] == "public-sam"
+
+
+async def test_rejected_input_is_an_error_and_is_not_copied_into_the_log(
+    sign_in, audit, caplog
+):
+    _, call = sign_in("staff-casey")
+    await call("case_get_status", {"case_id": "123-45-6789"})
+
+    (record,) = audit.refresh()
+    assert record["outcome"] == "error"
+    assert record["target"] == "invalid"
+    assert "123-45-6789" not in caplog.text

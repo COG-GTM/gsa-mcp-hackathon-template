@@ -17,11 +17,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Any
 
+from fastmcp.exceptions import NotFoundError
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import Middleware, MiddlewareContext
+
+CASE_ID_PATTERN = re.compile(r"CS-\d{4}-\d{6}")
 
 audit_log = logging.getLogger("case_status.audit")
 audit_log.setLevel(logging.INFO)
@@ -53,18 +57,30 @@ def write_audit_record(**values: Any) -> None:
     audit_log.info(json.dumps(record))
 
 
+def _target(arguments: dict[str, Any]) -> str:
+    """The case number if it is one; never free text a caller typed there."""
+    if "case_id" not in arguments:
+        return "cases"
+    case_id = str(arguments["case_id"])
+    return case_id if CASE_ID_PATTERN.fullmatch(case_id) else "invalid"
+
+
 class AuditMiddleware(Middleware):
     """Record every tool call, whether it succeeded, failed or was refused."""
 
     async def on_call_tool(self, context: MiddlewareContext, call_next):
         token = get_access_token()
         arguments = context.message.arguments or {}
-        outcome = "denied"
+        outcome = "error"
         try:
             result = await call_next(context)
             failed = "error" in (result.structured_content or {})
             outcome = "error" if failed else "ok"
             return result
+        except NotFoundError:
+            # A tool the caller's scopes do not allow is hidden from them.
+            outcome = "denied"
+            raise
         finally:
             write_audit_record(
                 time=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -72,6 +88,6 @@ class AuditMiddleware(Middleware):
                 agent=token.client_id if token else None,
                 tool=context.message.name,
                 arguments_sha256=arguments_hash(arguments),
-                target=arguments.get("case_id", "cases"),
+                target=_target(arguments),
                 outcome=outcome,
             )

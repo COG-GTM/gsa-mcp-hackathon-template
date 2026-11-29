@@ -54,8 +54,9 @@ def register(mcp: FastMCP) -> None:
         organization: Annotated[
             str | None,
             Field(
+                max_length=100,
                 description="Organization slug to filter by, for example 'fcc'. "
-                "Get slugs from datagov_list_organizations."
+                "Get slugs from datagov_list_organizations.",
             ),
         ] = None,
         limit: Annotated[
@@ -64,7 +65,10 @@ def register(mcp: FastMCP) -> None:
         ] = 10,
         cursor: Annotated[
             str | None,
-            Field(description="next_cursor from the previous page of this search."),
+            Field(
+                max_length=500,
+                description="next_cursor from the previous page of this search.",
+            ),
         ] = None,
     ) -> DatasetSearchResult:
         """Search Data.gov for datasets matching a keyword query.

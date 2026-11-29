@@ -38,6 +38,7 @@ def token(audience: str = RESOURCE, lifetime: int = 300) -> str:
         scope="cases:read",
         client_id="demo-mcp-client",
         lifetime=lifetime,
+        extra={"door": "public"},
     )
 
 

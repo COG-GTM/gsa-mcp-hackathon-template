@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import pytest
 from fastmcp import Client
 
 from case_status_server.app import mcp
-from mocks.case_api import app as case_api
+
+
+@pytest.fixture(autouse=True)
+def staff_caller(sign_in):
+    """These tests run as a staff member approved for benefits and grants."""
+    sign_in("staff-casey")
 
 
 async def call(name: str, arguments: dict) -> dict:
@@ -27,7 +33,7 @@ async def test_case_search_filters_and_paginates():
 
 async def test_case_search_by_status():
     page = await call("case_search", {"status": "awaiting_documents"})
-    assert page["total"] == 3
+    assert page["total"] == 2
     assert all(item["status"] == "awaiting_documents" for item in page["items"])
 
 
@@ -50,8 +56,3 @@ async def test_case_add_note_writes_to_the_case_file():
     assert note["note_id"] == "N-001"
     status = await call("case_get_status", {"case_id": "CS-2026-000123"})
     assert status["note_count"] == 1
-
-
-async def test_upstream_calls_use_the_service_key():
-    await call("case_get_status", {"case_id": "CS-2026-000123"})
-    assert case_api.ACCESS_LOG[-1]["subject"] == "shared-service-key"

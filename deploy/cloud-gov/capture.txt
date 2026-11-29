@@ -1,8 +1,6 @@
 ### 1. Base branch (tier1-catalog), port 8101. No Host or Origin check.
 ###    A request from a web page on another site is accepted.
 $ curl -i http://127.0.0.1:8101/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -H Origin: https://evil.example
-curl: (7) Failed to connect to 127.0.0.1 port 8101 after 0 ms: Connection refused
-curl: (7) Failed to connect to 127.0.0.1 port 8101 after 0 ms: Connection refused
 HTTP/1.1 200 OK
 date: Sun, 29 Nov 2026 04:50:30 GMT
 server: uvicorn

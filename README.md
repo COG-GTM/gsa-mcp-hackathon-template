@@ -10,9 +10,19 @@ This is a hackathon prototype. It is not deployed anywhere.
 |---|---|
 | `scorecard_search_schools` | Search schools by name and state. Returns id, name, city, state, website and undergraduate enrollment. |
 | `scorecard_get_school` | Admission rate, tuition, completion rate and median earnings for one school id. |
-| `scorecard_fetch_url` | Fetch any College Scorecard API URL, for fields the other two tools do not return. |
+| `scorecard_get_school_fields` | Selected extra values for one school id, chosen from a fixed list: net price, median debt, admission rate, completion rate, median earnings. |
 
 There is also one prompt (`compare_schools`) and one resource (`scorecard://info/about`).
+
+Every result is wrapped in an envelope that labels it as untrusted external data. Tools take ids and names from fixed lists, never a URL.
+
+## Changing a tool
+
+Tool definitions are pinned. `tool-definitions.lock.json` holds a SHA-256 of each tool's name, description, input schema and annotations, and one digest over all of them. The digest is published in `server.json` and at `/version` so a client or gateway can pin it and review again when it changes. To change a tool, bump the version in `pyproject.toml` and `src/scorecard_mcp/__init__.py`, then run:
+
+```bash
+uv run python scripts/pin_tools.py
+```
 
 ## Data source and API key
 

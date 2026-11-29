@@ -15,6 +15,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from scorecard_mcp import __version__
+from scorecard_mcp.tool_pins import tool_pins
 
 
 def register_routes(mcp: FastMCP) -> None:
@@ -26,4 +27,7 @@ def register_routes(mcp: FastMCP) -> None:
 
     @mcp.custom_route("/version", methods=["GET"])
     async def version(request: Request) -> JSONResponse:
-        return JSONResponse({"version": __version__})
+        pins = await tool_pins(mcp)
+        return JSONResponse(
+            {"version": __version__, "tool_definitions_digest": pins["digest"]}
+        )

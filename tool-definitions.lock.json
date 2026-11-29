@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "tools": {
+    "scorecard_get_school": "sha256:a732c5b7179126101785c290e48d63d3a130f7f485b06b2832222a2a05914334",
+    "scorecard_get_school_fields": "sha256:053fc91ab44e9a42cdccb12724fecd5308480282291e059b10fdbac5d9d5230f",
+    "scorecard_search_schools": "sha256:c5fd3ffa3b096b2dd3dcbee6336ffb71764fc891720664ed51267b177e28f02d"
+  },
+  "digest": "sha256:8c80ad2d932020c7fa6278175c22191a39aadd9bf8cad4aaed74256dcaedae79"
+}

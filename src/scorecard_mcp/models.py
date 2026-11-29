@@ -2,7 +2,37 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
+
+from pydantic import Field
+
+# Typed tool parameters. FastMCP turns these into the JSON Schema the client
+# sees and rejects any call that does not match before the tool body runs.
+SchoolName = Annotated[
+    str,
+    Field(
+        min_length=2,
+        max_length=100,
+        # \w rather than \p{L}: Python's re, used by many clients to
+        # check a schema, does not support \p classes.
+        pattern=r"^[\w .,'&()/\-]+$",
+        description="Full or partial school name, e.g. 'Georgetown'.",
+    ),
+]
+StateCode = Annotated[
+    str,
+    Field(pattern=r"^[A-Z]{2}$", description="Two-letter state code, e.g. 'DC'."),
+]
+SchoolId = Annotated[
+    int,
+    Field(
+        ge=100000,
+        le=99999999,
+        description="Scorecard id from scorecard_search_schools, e.g. 131496.",
+    ),
+]
+Page = Annotated[int, Field(ge=0, le=1000, description="Page number, from 0.")]
+PerPage = Annotated[int, Field(ge=1, le=100, description="Results per page, 1-100.")]
 
 # Scorecard field name -> key we return to the client.
 SEARCH_FIELDS = {

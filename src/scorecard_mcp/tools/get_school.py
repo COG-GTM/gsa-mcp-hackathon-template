@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Any
 
 from fastmcp import FastMCP
 
-from scorecard_mcp.models import DETAIL_FIELDS, shape_school
-from scorecard_mcp.utils import UpstreamServiceError, fetch_json, logger
+from scorecard_mcp.logging_utils import log_event
+from scorecard_mcp.models import DETAIL_FIELDS, SchoolId, shape_school
+from scorecard_mcp.utils import UpstreamServiceError, fetch_json
 
 
 def register(mcp: FastMCP) -> None:
@@ -22,7 +23,7 @@ def register(mcp: FastMCP) -> None:
         },
     )
     async def scorecard_get_school(
-        school_id: Annotated[str, "Scorecard id from scorecard_search_schools."],
+        school_id: SchoolId,
     ) -> dict[str, Any]:
         """Get admission rate, tuition, completion rate and median earnings
         for one school.
@@ -30,7 +31,7 @@ def register(mcp: FastMCP) -> None:
         Values come from the latest College Scorecard release. Rates are
         fractions between 0 and 1. Dollar amounts are U.S. dollars.
         """
-        logger.info("scorecard_get_school school_id=%r", school_id)
+        log_event("tool_call", tool="scorecard_get_school", school_id=school_id)
         try:
             payload = await fetch_json(
                 "schools",

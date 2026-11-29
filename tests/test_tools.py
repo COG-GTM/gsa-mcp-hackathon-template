@@ -49,7 +49,7 @@ async def test_search_schools_sends_state_filter(scorecard_api):
 async def test_get_school_returns_details(scorecard_api):
     scorecard_api.add("school_131496")
 
-    result = await call("scorecard_get_school", {"school_id": "131496"})
+    result = await call("scorecard_get_school", {"school_id": 131496})
 
     assert result["name"] == "Georgetown University"
     assert result["ownership"] == "private nonprofit"
@@ -61,6 +61,6 @@ async def test_get_school_returns_details(scorecard_api):
 async def test_upstream_error_is_returned_as_error(scorecard_api):
     scorecard_api.add("error_403_api_key_invalid")
 
-    result = await call("scorecard_get_school", {"school_id": "131496"})
+    result = await call("scorecard_get_school", {"school_id": 131496})
 
     assert result == {"error": "Upstream service returned status 403."}

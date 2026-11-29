@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Any
 
 from fastmcp import FastMCP
 
-from scorecard_mcp.models import SEARCH_FIELDS, shape_school
-from scorecard_mcp.utils import UpstreamServiceError, fetch_json, logger
+from scorecard_mcp.logging_utils import log_event
+from scorecard_mcp.models import (
+    SEARCH_FIELDS,
+    Page,
+    PerPage,
+    SchoolName,
+    StateCode,
+    shape_school,
+)
+from scorecard_mcp.utils import UpstreamServiceError, fetch_json
 
 
 def register(mcp: FastMCP) -> None:
@@ -22,10 +30,10 @@ def register(mcp: FastMCP) -> None:
         },
     )
     async def scorecard_search_schools(
-        name: Annotated[str, "Full or partial school name, e.g. 'Georgetown'."],
-        state: Annotated[str | None, "Two-letter state code, e.g. 'DC'."] = None,
-        page: Annotated[int, "Page number, starting at 0."] = 0,
-        per_page: Annotated[int, "Results per page."] = 20,
+        name: SchoolName,
+        state: StateCode | None = None,
+        page: Page = 0,
+        per_page: PerPage = 20,
     ) -> dict[str, Any]:
         """Search U.S. colleges in the Department of Education's College Scorecard.
 
@@ -33,13 +41,6 @@ def register(mcp: FastMCP) -> None:
         undergraduate enrollment. Use the id with scorecard_get_school.
         Scorecard data is updated about once a year.
         """
-        logger.info(
-            "scorecard_search_schools name=%r state=%r page=%r per_page=%r",
-            name,
-            state,
-            page,
-            per_page,
-        )
         params: dict[str, Any] = {
             "school.name": name,
             "fields": ",".join(SEARCH_FIELDS),
@@ -56,6 +57,15 @@ def register(mcp: FastMCP) -> None:
 
         meta = payload["metadata"]
         schools = [shape_school(r, SEARCH_FIELDS) for r in payload["results"]]
+        # The search text is what a person asked. It is not logged.
+        log_event(
+            "tool_call",
+            tool="scorecard_search_schools",
+            state=state,
+            page=page,
+            per_page=per_page,
+            result_count=len(schools),
+        )
         return {
             "total": meta["total"],
             "page": meta["page"],

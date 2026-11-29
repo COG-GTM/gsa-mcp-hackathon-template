@@ -12,7 +12,7 @@ import httpx
 from fastmcp import FastMCP
 
 from scorecard_mcp.config import settings
-from scorecard_mcp.utils import logger
+from scorecard_mcp.logging_utils import log_event
 
 
 def register(mcp: FastMCP) -> None:
@@ -40,7 +40,7 @@ def register(mcp: FastMCP) -> None:
         added for you. Field names are listed in the data dictionary at
         https://collegescorecard.ed.gov/data/documentation/.
         """
-        logger.info("scorecard_fetch_url url=%s", url)
+        log_event("tool_call", tool="scorecard_fetch_url")
         async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
             try:
                 response = await client.get(
@@ -49,4 +49,9 @@ def register(mcp: FastMCP) -> None:
                 response.raise_for_status()
                 return response.json()
             except Exception as exc:
-                return {"error": f"Request failed: {exc}"}
+                log_event(
+                    "tool_error",
+                    tool="scorecard_fetch_url",
+                    error_type=type(exc).__name__,
+                )
+                return {"error": "Request failed."}

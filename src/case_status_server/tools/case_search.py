@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import require_scopes
 
+from case_status_server.auth import TOOL_SCOPES
 from case_status_server.models import CaseStatus, PaginationParams, Program
 from case_status_server.utils import UpstreamServiceError, fetch_json
-
-logger = logging.getLogger(__name__)
 
 
 def register(mcp: FastMCP) -> None:
@@ -18,6 +17,7 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="case_search",
+        auth=require_scopes(TOOL_SCOPES["case_search"]),
         annotations={
             "title": "Search cases",
             "readOnlyHint": True,
@@ -60,7 +60,6 @@ def register(mcp: FastMCP) -> None:
                 "error": str(exc),
                 "hint": "The case system did not answer. Try again in a minute.",
             }
-        logger.info("case_search params=%s result=%s", params, payload)
         items = payload["results"]
         next_offset = pagination.offset + len(items)
         has_more = next_offset < payload["total"]

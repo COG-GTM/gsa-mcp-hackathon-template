@@ -21,6 +21,7 @@ import os
 
 from fastmcp import FastMCP
 
+from case_status_server.audit import AuditMiddleware
 from case_status_server.auth import build_auth
 from case_status_server.config import settings
 from case_status_server.prompts import register_prompts
@@ -39,6 +40,7 @@ mcp = FastMCP(
     # Applies to the HTTP endpoint. Over stdio there is no network caller.
     auth=build_auth(),
 )
+mcp.add_middleware(AuditMiddleware())
 
 # Wire up everything the server exposes. Each aggregator lives in its submodule.
 register_tools(mcp)

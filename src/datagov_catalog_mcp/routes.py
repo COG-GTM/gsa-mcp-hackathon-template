@@ -12,6 +12,7 @@ These are only active when the server runs over HTTP. They sit alongside the
 
 from __future__ import annotations
 
+import asyncio
 import time
 
 from fastmcp import FastMCP
@@ -28,21 +29,24 @@ UPSTREAM_CHECK_TIMEOUT = 3.0
 UPSTREAM_CHECK_TTL = 15.0
 
 _last_check: tuple[float, bool] | None = None
+_check_lock = asyncio.Lock()
 
 
 async def upstream_reachable() -> bool:
     """Whether Data.gov's catalog answers and reports its search index up."""
     global _last_check
-    now = time.monotonic()
-    if _last_check and now - _last_check[0] < UPSTREAM_CHECK_TTL:
-        return _last_check[1]
-    try:
-        body = await fetch_json("opensearch/health", timeout=UPSTREAM_CHECK_TIMEOUT)
-        ok = isinstance(body, dict) and body.get("status") in ("green", "yellow")
-    except UpstreamServiceError:
-        ok = False
-    _last_check = (now, ok)
-    return ok
+    # One check at a time: polls that arrive together share one upstream call.
+    async with _check_lock:
+        now = time.monotonic()
+        if _last_check and now - _last_check[0] < UPSTREAM_CHECK_TTL:
+            return _last_check[1]
+        try:
+            body = await fetch_json("opensearch/health", timeout=UPSTREAM_CHECK_TIMEOUT)
+            ok = isinstance(body, dict) and body.get("status") in ("green", "yellow")
+        except UpstreamServiceError:
+            ok = False
+        _last_check = (now, ok)
+        return ok
 
 
 def reset_upstream_check() -> None:

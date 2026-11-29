@@ -1,8 +1,8 @@
 ### 1. Base branch (tier1-catalog), port 8101. No Host or Origin check.
 ###    A request from a web page on another site is accepted.
-$ curl -i http://127.0.0.1:8101/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -H Origin: https://evil.example
+$ curl -i http://127.0.0.1:8101/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -H 'Origin: https://evil.example' -d '{an MCP initialize request}'
 HTTP/1.1 200 OK
-date: Sun, 29 Nov 2026 04:50:30 GMT
+date: Sun, 29 Nov 2026 04:55:55 GMT
 server: uvicorn
 cache-control: no-cache, no-transform
 connection: keep-alive
@@ -16,9 +16,9 @@ data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabili
 
 ### 2. This branch, port 8102, MCP_ALLOWED_HOSTS not set.
 ###    The hostname is not on the allowlist, so the request is refused.
-$ curl -i http://127.0.0.1:8102/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' 
+$ curl -i http://127.0.0.1:8102/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -d '{an MCP initialize request}'
 HTTP/1.1 421 Misdirected Request
-date: Sun, 29 Nov 2026 04:50:30 GMT
+date: Sun, 29 Nov 2026 04:55:55 GMT
 server: uvicorn
 content-length: 19
 
@@ -26,9 +26,9 @@ Misdirected Request
 
 ### 3. This branch, port 8103, MCP_ALLOWED_HOSTS=datagov-catalog-mcp.app.cloud.gov.
 ###    The hostname is served.
-$ curl -i http://127.0.0.1:8103/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' 
+$ curl -i http://127.0.0.1:8103/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -d '{an MCP initialize request}'
 HTTP/1.1 200 OK
-date: Sun, 29 Nov 2026 04:50:30 GMT
+date: Sun, 29 Nov 2026 04:55:55 GMT
 server: uvicorn
 cache-control: no-cache, no-transform
 connection: keep-alive
@@ -41,9 +41,9 @@ data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabili
 
 
 ### 4. Same server as 3. A web page on another site is refused.
-$ curl -i http://127.0.0.1:8103/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -H Origin: https://evil.example
+$ curl -i http://127.0.0.1:8103/mcp -H 'Host: datagov-catalog-mcp.app.cloud.gov' -H 'Origin: https://evil.example' -d '{an MCP initialize request}'
 HTTP/1.1 403 Forbidden
-date: Sun, 29 Nov 2026 04:50:30 GMT
+date: Sun, 29 Nov 2026 04:55:55 GMT
 server: uvicorn
 content-length: 16
 

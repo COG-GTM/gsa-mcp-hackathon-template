@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Shows what each server does with a request that arrives for a real hostname.
+# Each request is the MCP initialize call, sent as a POST.
 # Start the three servers first (see README.md in this directory), then run:
 #   ./capture.sh 2>&1 | tee capture.txt
 HOSTNAME=datagov-catalog-mcp.app.cloud.gov
@@ -7,7 +8,9 @@ BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 
 call() {  # call <port> [extra curl arguments]
   local port=$1; shift
-  echo "\$ curl -i http://127.0.0.1:$port/mcp -H 'Host: $HOSTNAME' $*"
+  local shown=""
+  [ $# -gt 0 ] && shown=" -H '$2'"
+  echo "\$ curl -i http://127.0.0.1:$port/mcp -H 'Host: $HOSTNAME'$shown -d '{an MCP initialize request}'"
   curl -s -i --max-time 5 --retry 15 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/mcp" \
     -H "Host: $HOSTNAME" \
     -H 'Content-Type: application/json' \

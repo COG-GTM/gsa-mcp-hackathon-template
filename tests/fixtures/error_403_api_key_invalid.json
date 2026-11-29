@@ -1,0 +1,22 @@
+{
+  "recorded": "2026-11-29",
+  "request": {
+    "method": "GET",
+    "path": "/ed/collegescorecard/v1/schools",
+    "query": {
+      "id": "131496"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "json": {
+      "error": {
+        "code": "API_KEY_INVALID",
+        "message": "An invalid api_key was supplied. Get one at https://api.data.gov:443"
+      }
+    }
+  }
+}

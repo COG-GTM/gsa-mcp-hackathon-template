@@ -1,16 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.GSA-TTS/example-mcp-server",
-  "description": "Starter MCP server for the GSA MCP hackathon. Replace this description and the coordinates below with your own server.",
+  "name": "io.github.cog-gtm/scorecard-mcp-server",
+  "description": "Look up U.S. colleges in the Department of Education College Scorecard: search schools and get cost, completion and earnings data.",
   "repository": {
-    "url": "https://github.com/GSA-TTS/example-mcp-server",
+    "url": "https://github.com/COG-GTM/gsa-mcp-hackathon-template",
     "source": "github"
   },
   "version": "0.1.0",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://example-mcp-server.app.cloud.gov/mcp"
+      "url": "https://scorecard-mcp-server.app.cloud.gov/mcp"
     }
   ]
 }

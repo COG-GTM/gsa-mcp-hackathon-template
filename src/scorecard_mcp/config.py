@@ -29,11 +29,11 @@ class Settings(BaseSettings):
     mcp_port: int = 8000
 
     # ── Dataset API keys ──────────────────────────────────────────────────────
-    # Add a typed field for each API key your tools need, then read it from
-    # `settings.<field>` in your tool. Document the matching env var in
-    # `.env.example`. Example:
-    #
-    #   example_api_key: str = ""   # ← set EXAMPLE_API_KEY in the environment
+    # College Scorecard is served through api.data.gov, which needs a key.
+    # Sign up at https://api.data.gov/signup/ and set DATA_GOV_API_KEY.
+    data_gov_api_key: str = "DEMO_KEY"
+
+    log_level: str = "INFO"
 
 
 settings = Settings()

@@ -7,10 +7,15 @@ I/O and formatting here keeps each tool file focused on its own logic.
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
 import httpx
+
+from scorecard_mcp.config import settings
+
+logger = logging.getLogger("scorecard_mcp")
 
 # Federal APIs can be slow or intermittently unresponsive — always use an
 # explicit timeout. Bump this for large exports.
@@ -19,7 +24,7 @@ MAX_RESPONSE_BYTES = 5_000_000
 
 # Keep outbound origins operator-controlled. Do not replace this with a tool
 # argument; add another narrowly scoped client when integrating another API.
-API_BASE_URL = "https://api.example.gov/v1/"
+API_BASE_URL = "https://api.data.gov/ed/collegescorecard/v1/"
 
 
 class UpstreamServiceError(RuntimeError):
@@ -62,6 +67,8 @@ async def fetch_json(
         UpstreamServiceError: with a sanitized message for external failures.
     """
     safe_path = _validate_relative_path(path)
+    params = dict(params or {})
+    params["api_key"] = settings.data_gov_api_key
     try:
         async with httpx.AsyncClient(
             base_url=API_BASE_URL,
@@ -72,6 +79,7 @@ async def fetch_json(
             async with client.stream(
                 "GET", safe_path, params=params, headers=headers
             ) as response:
+                logger.info("GET %s -> %s", response.url, response.status_code)
                 response.raise_for_status()
                 content = bytearray()
                 async for chunk in response.aiter_bytes():
@@ -89,8 +97,11 @@ async def fetch_json(
         ) from None
     except (httpx.DecodingError, json.JSONDecodeError, UnicodeDecodeError):
         raise UpstreamServiceError("Upstream service returned invalid JSON.") from None
-    except httpx.RequestError:
-        raise UpstreamServiceError("Upstream service request failed.") from None
+    except httpx.RequestError as exc:
+        # Include the URL so timeouts are easier to debug.
+        raise UpstreamServiceError(
+            f"Upstream service request failed: {exc.request.url}"
+        ) from None
 
 
 def paginate(items: list[Any], limit: int, offset: int) -> dict[str, Any]:

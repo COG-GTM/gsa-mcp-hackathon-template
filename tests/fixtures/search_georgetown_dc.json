@@ -1,0 +1,39 @@
+{
+  "recorded": "2026-11-29",
+  "request": {
+    "method": "GET",
+    "path": "/ed/collegescorecard/v1/schools",
+    "query": {
+      "school.name": "Georgetown",
+      "school.state": "DC",
+      "fields": "id,school.name,school.city,school.state,school.school_url,latest.student.size",
+      "page": "0",
+      "per_page": "5"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-ratelimit-limit": "10",
+      "x-ratelimit-remaining": "9"
+    },
+    "json": {
+      "metadata": {
+        "page": 0,
+        "total": 1,
+        "per_page": 5
+      },
+      "results": [
+        {
+          "latest.student.size": 7569,
+          "school.name": "Georgetown University",
+          "school.city": "Washington",
+          "school.state": "DC",
+          "school.school_url": "https://www.georgetown.edu/",
+          "id": 131496
+        }
+      ]
+    }
+  }
+}

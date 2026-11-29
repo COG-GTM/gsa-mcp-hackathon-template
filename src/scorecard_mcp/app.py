@@ -17,23 +17,25 @@ All real logic lives in the submodules:
 
 from __future__ import annotations
 
+import logging
 import os
 
 from fastmcp import FastMCP
 
-from example_server.config import settings
-from example_server.prompts import register_prompts
-from example_server.resources import register_resources
-from example_server.routes import register_routes
-from example_server.tools import register_tools
+from scorecard_mcp.config import settings
+from scorecard_mcp.prompts import register_prompts
+from scorecard_mcp.resources import register_resources
+from scorecard_mcp.routes import register_routes
+from scorecard_mcp.tools import register_tools
 
-# The server name is what MCP clients display. Rename it to your service.
+logging.basicConfig(level=settings.log_level)
+
 mcp = FastMCP(
-    name="Example MCP Server",
+    name="College Scorecard MCP Server",
     instructions=(
-        "Starter MCP server for the GSA MCP hackathon. "
-        "Replace this description, the tools, and the package name with your "
-        "own service. See the repo README to get started."
+        "Look up U.S. colleges in the Department of Education's College "
+        "Scorecard: search by name and state, then get admission rate, "
+        "tuition, completion rate and median earnings for a school."
     ),
 )
 

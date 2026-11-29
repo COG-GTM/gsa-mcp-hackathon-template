@@ -62,3 +62,14 @@ def catalog(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
 
     monkeypatch.setattr(utils.httpx, "AsyncClient", client)
     return requests
+
+
+@pytest.fixture(autouse=True)
+def full_rate_limit_bucket():
+    """Start every test with a full rate limit bucket on the shared server."""
+    from datagov_catalog_mcp.app import mcp
+    from datagov_catalog_mcp.rate_limit import ToolRateLimit
+
+    for middleware in mcp.middleware:
+        if isinstance(middleware, ToolRateLimit):
+            middleware.refill()

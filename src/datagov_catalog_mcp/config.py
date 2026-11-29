@@ -28,5 +28,12 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
 
+    # Upstream and rate limits
+    # Seconds to wait on each phase of a Data.gov request (connect, read).
+    upstream_timeout_seconds: float = 10.0
+    # Sustained tool calls per second, and the burst allowed above that.
+    tool_calls_per_second: float = 2.0
+    tool_call_burst: int = 10
+
 
 settings = Settings()

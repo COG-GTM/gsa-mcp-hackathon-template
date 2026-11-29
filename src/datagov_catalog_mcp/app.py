@@ -22,6 +22,7 @@ from fastmcp import FastMCP
 
 from datagov_catalog_mcp.config import settings
 from datagov_catalog_mcp.prompts import register_prompts
+from datagov_catalog_mcp.rate_limit import ToolRateLimit
 from datagov_catalog_mcp.resources import register_resources
 from datagov_catalog_mcp.routes import register_routes
 from datagov_catalog_mcp.tools import register_tools
@@ -37,6 +38,10 @@ mcp = FastMCP(
 )
 
 # Wire up everything the server exposes. Each aggregator lives in its submodule.
+mcp.add_middleware(
+    ToolRateLimit(settings.tool_calls_per_second, settings.tool_call_burst)
+)
+
 register_tools(mcp)
 register_prompts(mcp)
 register_resources(mcp)

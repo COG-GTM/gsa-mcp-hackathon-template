@@ -18,7 +18,7 @@ Every successful result is wrapped in an envelope that labels it as untrusted ex
 
 ## Changing a tool
 
-Tool definitions are pinned. `tool-definitions.lock.json` holds a SHA-256 of each tool's name, description, input schema and annotations, and one digest over all of them. The digest is published in `server.json` and at `/version` so a client or gateway can pin it and review again when it changes. To change a tool, bump the version in `pyproject.toml` and `src/scorecard_mcp/__init__.py`, then run:
+Tool definitions are pinned. `tool-definitions.lock.json` holds a SHA-256 of each tool's name, description, input and output schema, and annotations, and one digest over all of them. The digest is published in `server.json` and at `/version` so a client or gateway can pin it and review again when it changes. To change a tool, bump the version in `pyproject.toml` and `src/scorecard_mcp/__init__.py`, then run:
 
 ```bash
 uv run python scripts/pin_tools.py

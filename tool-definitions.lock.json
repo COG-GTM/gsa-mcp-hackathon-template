@@ -1,9 +1,9 @@
 {
   "version": "0.2.0",
   "tools": {
-    "scorecard_get_school": "sha256:a732c5b7179126101785c290e48d63d3a130f7f485b06b2832222a2a05914334",
-    "scorecard_get_school_fields": "sha256:053fc91ab44e9a42cdccb12724fecd5308480282291e059b10fdbac5d9d5230f",
-    "scorecard_search_schools": "sha256:c5fd3ffa3b096b2dd3dcbee6336ffb71764fc891720664ed51267b177e28f02d"
+    "scorecard_get_school": "sha256:f98e2b27d3ef96be63b51f430ef1b554964d7d9c21d58aba81fd9a526412f9b1",
+    "scorecard_get_school_fields": "sha256:170d491a5910a78e58e0331940349920bd7197c56b7e2df11fcff3ee2663ebf2",
+    "scorecard_search_schools": "sha256:453e237e47dc3d9f86c480f5c5395c88dd859f54e398550fd480d73aad2e2dc4"
   },
-  "digest": "sha256:8c80ad2d932020c7fa6278175c22191a39aadd9bf8cad4aaed74256dcaedae79"
+  "digest": "sha256:9c9a2c581f9fe67a0f6a73044e4f2f73ac240939a03f807b163499fb430e3aa0"
 }

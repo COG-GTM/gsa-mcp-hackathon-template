@@ -1,7 +1,7 @@
 """Hash every tool definition so a change to one cannot go unnoticed.
 
 A client or gateway approves a tool by reading its definition: name,
-description, input schema and annotations. If any of that changes later
+description, input and output schema, and annotations. If any of that changes later
 (a new sentence in the description, a flipped readOnlyHint), the approval
 is stale. tool-definitions.lock.json records a SHA-256 of each definition
 and one digest over all of them. The digest is also published in
@@ -17,7 +17,14 @@ from typing import Any
 
 from fastmcp import FastMCP
 
-PINNED_KEYS = ("name", "title", "description", "inputSchema", "annotations")
+PINNED_KEYS = (
+    "name",
+    "title",
+    "description",
+    "inputSchema",
+    "outputSchema",
+    "annotations",
+)
 
 
 def _sha256(value: Any) -> str:

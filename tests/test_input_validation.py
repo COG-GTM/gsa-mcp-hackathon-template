@@ -3,6 +3,8 @@ the upstream API."""
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
@@ -63,7 +65,9 @@ async def test_schemas_are_closed_and_bounded():
 
     search = schemas["scorecard_search_schools"]["properties"]
     assert search["name"]["maxLength"] == 100
-    assert search["name"]["pattern"]
+    # The published pattern must work in a client that checks it with Python re.
+    assert re.fullmatch(search["name"]["pattern"], "University of Hawaii at M\u0101noa")
+    assert not re.fullmatch(search["name"]["pattern"], "Georgetown&api_key=other")
     assert search["per_page"]["maximum"] == 100
     assert schemas["scorecard_get_school"]["properties"]["school_id"]["type"] == (
         "integer"

@@ -52,6 +52,9 @@ jobs:
   image:
     # Only code that passed the tests and the dependency scan gets signed.
     needs: test
+    # This runs on pull requests so reviewers can see every step before merge.
+    # In a release pipeline, push and sign only from the protected branch and
+    # check the branch in the certificate identity when verifying.
     # A pull request from a fork gets a read-only token and cannot push.
     if: github.event.pull_request.head.repo.fork != true
     runs-on: ubuntu-latest

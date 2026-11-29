@@ -13,7 +13,9 @@ SchoolName = Annotated[
     Field(
         min_length=2,
         max_length=100,
-        pattern=r"^[\p{L}\p{N} .,'&()/\-]+$",
+        # \w rather than \p{L}: Python's re, used by many clients to
+        # check a schema, does not support \p classes.
+        pattern=r"^[\w .,'&()/\-]+$",
         description="Full or partial school name, e.g. 'Georgetown'.",
     ),
 ]

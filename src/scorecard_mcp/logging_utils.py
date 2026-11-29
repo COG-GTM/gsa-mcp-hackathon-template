@@ -40,5 +40,7 @@ def log_event(event: str, **fields: Any) -> None:
 
 def configure_logging(level: str) -> None:
     logging.basicConfig(level=level, format="%(message)s")
-    # httpx logs every request URL, query string included, at INFO.
+    # httpx logs every request URL, query string included, at INFO, and
+    # httpcore logs raw headers at DEBUG.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)

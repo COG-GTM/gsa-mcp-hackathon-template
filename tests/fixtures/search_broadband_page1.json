@@ -1,0 +1,299 @@
+{
+ "after": "WzExNy4xNjg5MTUsMywiYTJhNTljYzUtNjE2ZS00N2U1LWIzYjctYjQ2ZjUwNGUzZGE0Il0=",
+ "results": [
+  {
+   "_score": 131.79361,
+   "_sort": [
+    131.79361,
+    12,
+    "370cf643-a984-4519-971a-04b88e8e981d"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "admin",
+     "hasEmail": "mailto:broadbandmapping@cpuc.ca.gov"
+    },
+    "description": "<p>Link to a interactive map for CA Broadband</p>",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "accessURL": "http://cpuc.cloudapp.net/ArcGIS/rest/services/CPUC_PUBLIC_BROADBAND_WEBMAP_2016_DRILLDOWN/MapServer/layers",
+      "format": "HTML",
+      "title": "CPUC Public Broadband REST Map Service"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "accessURL": "http://www.broadbandmap.ca.gov/",
+      "format": "HTML",
+      "title": "CA Broadband Map Link"
+     }
+    ],
+    "identifier": "9a1f4aae-5c10-48d2-8601-f7100e9d25c3",
+    "issued": "2019-08-10T03:59:14.683652",
+    "keyword": [
+     "broadband",
+     "high speed internet",
+     "internet"
+    ],
+    "modified": "2026-09-30T19:16:35.446528",
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "California Public Utilities Commission"
+    },
+    "theme": [
+     "Economy & Employment",
+     "Energy & Utilities"
+    ],
+    "title": "CA Broadband Map"
+   },
+   "description": "<p>Link to a interactive map for CA Broadband</p>",
+   "distribution_titles": [
+    "CPUC Public Broadband REST Map Service",
+    "CA Broadband Map Link"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/35f75a8a-61f3-4ef0-9aa0-eb4af746e32d",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/35f75a8a-61f3-4ef0-9aa0-eb4af746e32d/raw",
+   "has_download": false,
+   "has_spatial": false,
+   "identifier": "9a1f4aae-5c10-48d2-8601-f7100e9d25c3",
+   "keyword": [
+    "broadband",
+    "high speed internet",
+    "internet"
+   ],
+   "last_harvested_date": "2026-11-23T22:23:40.798355",
+   "organization": {
+    "aliases": [
+     "ca"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "ae56c24b-46d3-4688-965e-94bdc208164f",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/state_CA.png",
+    "name": "State of California",
+    "organization_type": "State Government",
+    "slug": "california"
+   },
+   "parent_identifier": null,
+   "popularity": 12,
+   "publisher": "California Public Utilities Commission",
+   "slug": "ca-broadband-map",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Economy & Employment",
+    "Energy & Utilities"
+   ],
+   "title": "CA Broadband Map",
+   "type": "dataset"
+  },
+  {
+   "_score": 123.880844,
+   "_sort": [
+    123.880844,
+    5,
+    "6b4fa51b-de25-4c80-b035-778b51fcfaf8"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Washington State Open Data Program",
+     "hasEmail": "mailto:no-reply@data.wa.gov"
+    },
+    "description": "This interactive map from the Washington State Broadband Office, Department of Commerce, displays broadband download and upload speeds (maximum and average) by location, based on 1-minute tests conducted by residents. The map is intended to identify gaps in high-speed internet service and broadband infrastructure. The COVID-19 pandemic required many residents to work or study from home, and heightened public attention on the internet service needed to support such activities.",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "description": "This interactive map from the Washington State Broadband Office (Department of Commerce) displays broadband download and upload speeds (maximum and average) by location, as collected in 1-minute tests conducted by state residents. ",
+      "downloadURL": "https://www.arcgis.com/apps/opsdashboard/index.html#/4bcf7c77ecac475eb467e9df0028d05b",
+      "mediaType": "text/html",
+      "title": "Washington State Broadband Speed Survey Results"
+     }
+    ],
+    "identifier": "https://data.wa.gov/api/views/j2kf-67j9",
+    "issued": "2020-07-31",
+    "keyword": [
+     "broadband",
+     "coronavirus",
+     "covid-19",
+     "education",
+     "employment",
+     "equity",
+     "internet access"
+    ],
+    "landingPage": "https://data.wa.gov/d/j2kf-67j9",
+    "modified": "2020-07-31",
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "data.wa.gov"
+    },
+    "theme": [
+     "Economics"
+    ],
+    "title": "Washington State Broadband Speed Survey Results"
+   },
+   "description": "This interactive map from the Washington State Broadband Office, Department of Commerce, displays broadband download and upload speeds (maximum and average) by location, based on 1-minute tests conducted by residents. The map is intended to identify gaps in high-speed internet service and broadband infrastructure. The COVID-19 pandemic required many residents to work or study from home, and heightened public attention on the internet service needed to support such activities.",
+   "distribution_titles": [
+    "Washington State Broadband Speed Survey Results"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/4713bed2-defb-4776-ad0e-c0fe81166b3d",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/4713bed2-defb-4776-ad0e-c0fe81166b3d/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://data.wa.gov/api/views/j2kf-67j9",
+   "keyword": [
+    "broadband",
+    "coronavirus",
+    "covid-19",
+    "education",
+    "employment",
+    "equity",
+    "internet access"
+   ],
+   "last_harvested_date": "2026-09-10T18:41:30.669212",
+   "organization": {
+    "aliases": [
+     "wa"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "bccbad82-abc4-4712-bd29-3e194e7a8042",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/wa-opendata.png",
+    "name": "State of Washington",
+    "organization_type": "State Government",
+    "slug": "washington"
+   },
+   "parent_identifier": null,
+   "popularity": 5,
+   "publisher": "data.wa.gov",
+   "slug": "washington-state-broadband-speed-survey-results",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Economics"
+   ],
+   "title": "Washington State Broadband Speed Survey Results",
+   "type": "dataset"
+  },
+  {
+   "_score": 117.168915,
+   "_sort": [
+    117.168915,
+    3,
+    "a2a59cc5-616e-47e5-b3b7-b46f504e3da4"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "accrualPeriodicity": "R/P6M",
+    "bureauCode": [
+     "006:60"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Andrew MacRae",
+     "hasEmail": "mailto:AMacRae@ntia.doc.gov"
+    },
+    "dataQuality": true,
+    "describedBy": "http://www.broadbandmap.gov/developer/api/broadband-summary-api-nation",
+    "description": "This API returns broadband summary data for the entire United States. It is designed to retrieve broadband summary data and census metrics (population or households) combined as search criteria. The data includes wireline and wireless providers, different technologies and broadband speeds reported in the particular area being searched for on a scale of 0 to 1.",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "http://www.broadbandmap.gov/developer/api/broadband-summary-api-nation",
+      "mediaType": "application/json",
+      "title": "Web Page"
+     }
+    ],
+    "identifier": "DOC-4558",
+    "issued": "2011-02-17",
+    "keyword": [
+     "ARRA",
+     "Broadband",
+     "Broadband Data Improvement Act",
+     "Community Anchor Institutions",
+     "FCC",
+     "NSGIC",
+     "NTIA",
+     "National Broadband Map",
+     "State Broadband Data and Development grant Program",
+     "State Broadband Initiative",
+     "gov20",
+     "opengov"
+    ],
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "modified": "2011-02-17",
+    "programCode": [
+     "006:065"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "National Telecommunication and Information Administration, Department of Commerce"
+    },
+    "references": [
+     "http://www.broadbandmap.gov/about/technical-overview"
+    ],
+    "spatial": "Nation",
+    "title": "Broadband Summary API - Nation"
+   },
+   "description": "This API returns broadband summary data for the entire United States. It is designed to retrieve broadband summary data and census metrics (population or households) combined as search criteria. The data includes wireline and wireless providers, different technologies and broadband speeds reported in the particular area being searched for on a scale of 0 to 1.",
+   "distribution_titles": [
+    "Web Page"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/0da967aa-a0f9-4b76-80e6-db9edba93a50",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/0da967aa-a0f9-4b76-80e6-db9edba93a50/raw",
+   "has_download": true,
+   "has_spatial": true,
+   "identifier": "DOC-4558",
+   "keyword": [
+    "ARRA",
+    "Broadband",
+    "Broadband Data Improvement Act",
+    "Community Anchor Institutions",
+    "FCC",
+    "NSGIC",
+    "NTIA",
+    "National Broadband Map",
+    "State Broadband Data and Development grant Program",
+    "State Broadband Initiative",
+    "gov20",
+    "opengov"
+   ],
+   "last_harvested_date": "2026-09-10T17:50:21.480986",
+   "organization": {
+    "aliases": [
+     "dept",
+     "doc"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "16980d1c-5e8f-4188-b962-42446f2d3f63",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/commerce.png",
+    "name": "Department of Commerce",
+    "organization_type": "Federal Government",
+    "slug": "commerce"
+   },
+   "parent_identifier": null,
+   "popularity": 3,
+   "publisher": "National Telecommunication and Information Administration, Department of Commerce",
+   "slug": "broadband-summary-api-nation",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [],
+   "title": "Broadband Summary API - Nation",
+   "type": "dataset"
+  }
+ ],
+ "sort": "relevance"
+}

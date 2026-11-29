@@ -1,0 +1,94 @@
+{
+ "aggregations": null,
+ "results": [
+  {
+   "_score": 0.0,
+   "_sort": null,
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "admin",
+     "hasEmail": "mailto:broadbandmapping@cpuc.ca.gov"
+    },
+    "description": "<p>Link to a interactive map for CA Broadband</p>",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "accessURL": "http://cpuc.cloudapp.net/ArcGIS/rest/services/CPUC_PUBLIC_BROADBAND_WEBMAP_2016_DRILLDOWN/MapServer/layers",
+      "format": "HTML",
+      "title": "CPUC Public Broadband REST Map Service"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "accessURL": "http://www.broadbandmap.ca.gov/",
+      "format": "HTML",
+      "title": "CA Broadband Map Link"
+     }
+    ],
+    "identifier": "9a1f4aae-5c10-48d2-8601-f7100e9d25c3",
+    "issued": "2019-08-10T03:59:14.683652",
+    "keyword": [
+     "broadband",
+     "high speed internet",
+     "internet"
+    ],
+    "modified": "2026-09-30T19:16:35.446528",
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "California Public Utilities Commission"
+    },
+    "theme": [
+     "Economy & Employment",
+     "Energy & Utilities"
+    ],
+    "title": "CA Broadband Map"
+   },
+   "description": "<p>Link to a interactive map for CA Broadband</p>",
+   "distribution_titles": [
+    "CPUC Public Broadband REST Map Service",
+    "CA Broadband Map Link"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/35f75a8a-61f3-4ef0-9aa0-eb4af746e32d",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/35f75a8a-61f3-4ef0-9aa0-eb4af746e32d/raw",
+   "has_download": false,
+   "has_spatial": false,
+   "identifier": "9a1f4aae-5c10-48d2-8601-f7100e9d25c3",
+   "keyword": [
+    "broadband",
+    "high speed internet",
+    "internet"
+   ],
+   "last_harvested_date": "2026-11-23T22:23:40.798355",
+   "organization": {
+    "aliases": [
+     "ca"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "ae56c24b-46d3-4688-965e-94bdc208164f",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/state_CA.png",
+    "name": "State of California",
+    "organization_type": "State Government",
+    "slug": "california"
+   },
+   "parent_identifier": null,
+   "popularity": 12,
+   "publisher": "California Public Utilities Commission",
+   "slug": "ca-broadband-map",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Economy & Employment",
+    "Energy & Utilities"
+   ],
+   "title": "CA Broadband Map",
+   "type": "dataset"
+  }
+ ],
+ "search_after": null,
+ "total": 1
+}

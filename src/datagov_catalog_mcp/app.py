@@ -11,8 +11,7 @@ All real logic lives in the submodules:
   - resources/  static/semi-static data the client can read directly
   - routes.py   HTTP-only infrastructure (health check, etc.)
   - config.py   settings loaded from env vars / .env
-  - models.py   Pydantic models & enums for tool parameters
-  - utils.py    shared helpers (HTTP client, formatting, pagination)
+  - utils.py    shared HTTP client for the catalog API
 """
 
 from __future__ import annotations
@@ -21,19 +20,19 @@ import os
 
 from fastmcp import FastMCP
 
-from example_server.config import settings
-from example_server.prompts import register_prompts
-from example_server.resources import register_resources
-from example_server.routes import register_routes
-from example_server.tools import register_tools
+from datagov_catalog_mcp.config import settings
+from datagov_catalog_mcp.prompts import register_prompts
+from datagov_catalog_mcp.resources import register_resources
+from datagov_catalog_mcp.routes import register_routes
+from datagov_catalog_mcp.tools import register_tools
 
-# The server name is what MCP clients display. Rename it to your service.
 mcp = FastMCP(
-    name="Example MCP Server",
+    name="Data.gov Catalog",
     instructions=(
-        "Starter MCP server for the GSA MCP hackathon. "
-        "Replace this description, the tools, and the package name with your "
-        "own service. See the repo README to get started."
+        "Search the Data.gov catalog of open government datasets. "
+        "Use datagov_search_datasets to find datasets, datagov_get_dataset "
+        "for one dataset's details, and datagov_list_organizations to see "
+        "which agencies publish to the catalog."
     ),
 )
 

@@ -4,10 +4,10 @@ Run locally:
     uv run python main.py
 
 Or via the installed script:
-    uv run example-server
+    uv run datagov-catalog-mcp
 """
 
-from example_server.app import main
+from datagov_catalog_mcp.app import main
 
 if __name__ == "__main__":
     main()

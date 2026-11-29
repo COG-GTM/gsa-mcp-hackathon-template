@@ -1,4 +1,4 @@
-"""Regression tests for the starter's outbound request boundary."""
+"""Regression tests for the outbound request boundary."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 import pytest
 
-from example_server import utils
+from datagov_catalog_mcp import utils
 
 
 @pytest.mark.parametrize(
@@ -64,7 +64,7 @@ class _FakeClient:
 
     def stream(self, method: str, path: str, **kwargs: Any) -> _Stream:
         self.response.request = httpx.Request(
-            method, f"https://api.example.gov/v1/{path}"
+            method, f"https://catalog.data.gov/api/v1/{path}"
         )
         return self._Stream(self.response)
 

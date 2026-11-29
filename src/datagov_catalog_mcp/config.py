@@ -28,12 +28,5 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
 
-    # ── Dataset API keys ──────────────────────────────────────────────────────
-    # Add a typed field for each API key your tools need, then read it from
-    # `settings.<field>` in your tool. Document the matching env var in
-    # `.env.example`. Example:
-    #
-    #   example_api_key: str = ""   # ← set EXAMPLE_API_KEY in the environment
-
 
 settings = Settings()

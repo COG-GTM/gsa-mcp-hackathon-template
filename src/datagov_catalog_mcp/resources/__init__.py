@@ -9,12 +9,12 @@ them into `register_resources(mcp)`.
 
 from __future__ import annotations
 
-from example_server.resources import example
+from datagov_catalog_mcp.resources import about
 
 
 def register_resources(mcp) -> None:
     """Register all resources with the MCP server."""
-    example.register(mcp)
+    about.register(mcp)
 
 
 __all__ = ["register_resources"]

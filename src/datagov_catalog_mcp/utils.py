@@ -1,4 +1,4 @@
-"""Shared helpers: HTTP client, response formatting, and pagination.
+"""Shared helpers: the HTTP client for the Data.gov catalog API.
 
 Import these from your tool modules instead of re-implementing them. Keeping
 I/O and formatting here keeps each tool file focused on its own logic.
@@ -19,7 +19,7 @@ MAX_RESPONSE_BYTES = 5_000_000
 
 # Keep outbound origins operator-controlled. Do not replace this with a tool
 # argument; add another narrowly scoped client when integrating another API.
-API_BASE_URL = "https://api.example.gov/v1/"
+API_BASE_URL = "https://catalog.data.gov/api/v1/"
 
 
 class UpstreamServiceError(RuntimeError):
@@ -91,22 +91,3 @@ async def fetch_json(
         raise UpstreamServiceError("Upstream service returned invalid JSON.") from None
     except httpx.RequestError:
         raise UpstreamServiceError("Upstream service request failed.") from None
-
-
-def paginate(items: list[Any], limit: int, offset: int) -> dict[str, Any]:
-    """Slice a list and return a standard pagination envelope.
-
-    Returns a dict with `total`, `count`, `offset`, `items`, `has_more`, and
-    `next_offset` — the shape recommended in the MCP best-practices guide.
-    """
-    total = len(items)
-    window = items[offset : offset + limit]
-    next_offset = offset + len(window)
-    return {
-        "total": total,
-        "count": len(window),
-        "offset": offset,
-        "items": window,
-        "has_more": next_offset < total,
-        "next_offset": next_offset if next_offset < total else None,
-    }

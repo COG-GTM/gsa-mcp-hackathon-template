@@ -1,0 +1,313 @@
+{
+ "after": "Wzk4LjQ3Mjk4LDMsImQ1MWUwMzRkLWI2ZmMtNGU5Ni1hMTZiLTI0MTY2ZjRkYjQzNiJd",
+ "results": [
+  {
+   "_score": 101.81279,
+   "_sort": [
+    101.81279,
+    11,
+    "82c47c7b-1a7e-40ad-b4e8-b6e21f7e4da2"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "bureauCode": [
+     "356:00"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Steven Rosenberg",
+     "hasEmail": "mailto:no-reply@opendata.fcc.gov"
+    },
+    "description": "<b>The data collected to create this dataset was in place through data as of June, 2021. For more recent broadband availability data, please see https://broadbandmap.fcc.gov; for more information about the related data collection, please see https://www.fcc.gov/BroadbandData.</b>\n\nAll facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/hicn-aujz/columns.json",
+      "describedByType": "application/json",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/hicn-aujz/query.json?accessType=DOWNLOAD",
+      "mediaType": "application/json"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/hicn-aujz/columns.xml",
+      "describedByType": "application/xml",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/hicn-aujz/query.xml?accessType=DOWNLOAD",
+      "mediaType": "application/xml"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/hicn-aujz/export.csv?accessType=DOWNLOAD",
+      "mediaType": "text/csv"
+     }
+    ],
+    "identifier": "https://opendata.fcc.gov/api/views/hicn-aujz",
+    "issued": "2021-10-13",
+    "keyword": [
+     "2020",
+     "broadband",
+     "fcc",
+     "wcb"
+    ],
+    "landingPage": "https://opendata.fcc.gov/d/hicn-aujz",
+    "license": "https://www.usa.gov/government-works",
+    "modified": "2023-08-01",
+    "programCode": [
+     "000:000"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "opendata.fcc.gov"
+    },
+    "theme": [
+     "Wireline"
+    ],
+    "title": "Fixed Broadband Deployment Data: December 2020"
+   },
+   "description": "<b>The data collected to create this dataset was in place through data as of June, 2021. For more recent broadband availability data, please see https://broadbandmap.fcc.gov; for more information about the related data collection, please see https://www.fcc.gov/BroadbandData.</b>\n\nAll facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+   "distribution_titles": [],
+   "harvest_record": "https://catalog.data.gov/harvest_record/546c4253-adc7-44da-9b50-f7ec276ca4ca",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/546c4253-adc7-44da-9b50-f7ec276ca4ca/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://opendata.fcc.gov/api/views/hicn-aujz",
+   "keyword": [
+    "2020",
+    "broadband",
+    "fcc",
+    "wcb"
+   ],
+   "last_harvested_date": "2026-09-10T17:44:04.358561",
+   "organization": {
+    "aliases": [
+     ""
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "bb10fdb9-d96f-4284-9a5f-9ed269d9dbcb",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/fcc.png",
+    "name": "Federal Communications Commission",
+    "organization_type": "Federal Government",
+    "slug": "fcc"
+   },
+   "parent_identifier": null,
+   "popularity": 11,
+   "publisher": "opendata.fcc.gov",
+   "slug": "fixed-broadband-deployment-data-december-2020",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Wireline"
+   ],
+   "title": "Fixed Broadband Deployment Data: December 2020",
+   "type": "dataset"
+  },
+  {
+   "_score": 101.81279,
+   "_sort": [
+    101.81279,
+    5,
+    "157f751f-4329-46b8-88d9-67aef37ee43b"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "bureauCode": [
+     "356:00"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Steven Rosenberg",
+     "hasEmail": "mailto:no-reply@opendata.fcc.gov"
+    },
+    "description": "<b>The data collected to create this dataset was in place through data as of June, 2021. For more recent broadband availability data, please see https://broadbandmap.fcc.gov; for more information about the related data collection, please see https://www.fcc.gov/BroadbandData.</b>\n\nAll facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/whue-6pnt/columns.json",
+      "describedByType": "application/json",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/whue-6pnt/query.json?accessType=DOWNLOAD",
+      "mediaType": "application/json"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/whue-6pnt/columns.xml",
+      "describedByType": "application/xml",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/whue-6pnt/query.xml?accessType=DOWNLOAD",
+      "mediaType": "application/xml"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/whue-6pnt/export.csv?accessType=DOWNLOAD",
+      "mediaType": "text/csv"
+     }
+    ],
+    "identifier": "https://opendata.fcc.gov/api/views/whue-6pnt",
+    "issued": "2020-10-26",
+    "keyword": [
+     "2019",
+     "broadband",
+     "fcc",
+     "wcb"
+    ],
+    "landingPage": "https://opendata.fcc.gov/d/whue-6pnt",
+    "license": "https://www.usa.gov/government-works",
+    "modified": "2023-08-01",
+    "programCode": [
+     "000:000"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "opendata.fcc.gov"
+    },
+    "theme": [
+     "Wireline"
+    ],
+    "title": "Fixed Broadband Deployment Data: December 2019"
+   },
+   "description": "<b>The data collected to create this dataset was in place through data as of June, 2021. For more recent broadband availability data, please see https://broadbandmap.fcc.gov; for more information about the related data collection, please see https://www.fcc.gov/BroadbandData.</b>\n\nAll facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+   "distribution_titles": [],
+   "harvest_record": "https://catalog.data.gov/harvest_record/239bd05f-bd34-4d0a-9c9d-74589e8f19c4",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/239bd05f-bd34-4d0a-9c9d-74589e8f19c4/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://opendata.fcc.gov/api/views/whue-6pnt",
+   "keyword": [
+    "2019",
+    "broadband",
+    "fcc",
+    "wcb"
+   ],
+   "last_harvested_date": "2026-09-10T17:44:07.082542",
+   "organization": {
+    "aliases": [
+     ""
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "bb10fdb9-d96f-4284-9a5f-9ed269d9dbcb",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/fcc.png",
+    "name": "Federal Communications Commission",
+    "organization_type": "Federal Government",
+    "slug": "fcc"
+   },
+   "parent_identifier": null,
+   "popularity": 5,
+   "publisher": "opendata.fcc.gov",
+   "slug": "fixed-broadband-deployment-data-december-2019",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Wireline"
+   ],
+   "title": "Fixed Broadband Deployment Data: December 2019",
+   "type": "dataset"
+  },
+  {
+   "_score": 98.47298,
+   "_sort": [
+    98.47298,
+    3,
+    "d51e034d-b6fc-4e96-a16b-24166f4db436"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "bureauCode": [
+     "356:00"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Patrick Newcomb",
+     "hasEmail": "mailto:no-reply@opendata.fcc.gov"
+    },
+    "description": "All facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/9tdg-7vpy/columns.json",
+      "describedByType": "application/json",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/9tdg-7vpy/query.json?accessType=DOWNLOAD",
+      "mediaType": "application/json"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://opendata.fcc.gov/api/views/9tdg-7vpy/columns.xml",
+      "describedByType": "application/xml",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/9tdg-7vpy/query.xml?accessType=DOWNLOAD",
+      "mediaType": "application/xml"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "https://opendata.fcc.gov/api/v3/views/9tdg-7vpy/export.csv?accessType=DOWNLOAD",
+      "mediaType": "text/csv"
+     }
+    ],
+    "identifier": "https://opendata.fcc.gov/api/views/9tdg-7vpy",
+    "issued": "2017-03-07",
+    "keyword": [
+     "broadband",
+     "fcc",
+     "wcb"
+    ],
+    "landingPage": "https://opendata.fcc.gov/d/9tdg-7vpy",
+    "license": "https://www.usa.gov/government-works",
+    "modified": "2019-01-28",
+    "programCode": [
+     "000:000"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "opendata.fcc.gov"
+    },
+    "theme": [
+     "Wireline"
+    ],
+    "title": "Fixed Broadband Deployment Data: December, 2015 Status"
+   },
+   "description": "All facilities-based broadband providers are required to file data with the FCC twice a year (Form 477) on where they offer Internet access service at speeds exceeding 200 kbps in at least one direction. Fixed providers file lists of census blocks in which they can or do offer service to at least one location, with additional information about the service. Data Download Page: (https://www.fcc.gov/general/broadband-deployment-data-fcc-form-477. Resources page: https://www.fcc.gov/general/form-477-resources-filers",
+   "distribution_titles": [],
+   "harvest_record": "https://catalog.data.gov/harvest_record/cd9af8cc-def5-4f61-8680-01c004c2b19d",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/cd9af8cc-def5-4f61-8680-01c004c2b19d/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://opendata.fcc.gov/api/views/9tdg-7vpy",
+   "keyword": [
+    "broadband",
+    "fcc",
+    "wcb"
+   ],
+   "last_harvested_date": "2026-09-10T17:44:02.129742",
+   "organization": {
+    "aliases": [
+     ""
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "bb10fdb9-d96f-4284-9a5f-9ed269d9dbcb",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/fcc.png",
+    "name": "Federal Communications Commission",
+    "organization_type": "Federal Government",
+    "slug": "fcc"
+   },
+   "parent_identifier": null,
+   "popularity": 3,
+   "publisher": "opendata.fcc.gov",
+   "slug": "fixed-broadband-deployment-data-december-2015-status",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "Wireline"
+   ],
+   "title": "Fixed Broadband Deployment Data: December, 2015 Status",
+   "type": "dataset"
+  }
+ ],
+ "sort": "relevance"
+}

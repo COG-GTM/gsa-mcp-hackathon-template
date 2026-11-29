@@ -1,0 +1,323 @@
+{
+ "after": "WzExMi4xMjc1MiwxLCI3OTIyZjlhMi01OWVlLTQ5NjQtOTc0NC0wNTVlZDA4MDI4NmMiXQ==",
+ "results": [
+  {
+   "_score": 113.72067,
+   "_sort": [
+    113.72067,
+    4,
+    "e5c07394-06ed-4a4b-bd1a-99e897a3d056"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "NYC OpenData",
+     "hasEmail": "mailto:no-reply@data.cityofnewyork.us"
+    },
+    "description": "The percentage of households that have both Home Broadband and Mobile Broadband subscriptions for each of New York City Public Use Microdata Areas.</p>\r\n<b>Data Limitations:</b> Data accuracy is limited as of the date of publication and by the methodology and accuracy of the original sources.  The City shall not be liable for any costs related to, or in reliance of, the data contained in these datasets.",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://data.cityofnewyork.us/api/views/g5ah-i2sh/columns.json",
+      "describedByType": "application/json",
+      "downloadURL": "https://data.cityofnewyork.us/api/v3/views/g5ah-i2sh/query.json?accessType=DOWNLOAD",
+      "mediaType": "application/json"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "describedBy": "https://data.cityofnewyork.us/api/views/g5ah-i2sh/columns.xml",
+      "describedByType": "application/xml",
+      "downloadURL": "https://data.cityofnewyork.us/api/v3/views/g5ah-i2sh/query.xml?accessType=DOWNLOAD",
+      "mediaType": "application/xml"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "https://data.cityofnewyork.us/api/v3/views/g5ah-i2sh/export.csv?accessType=DOWNLOAD",
+      "mediaType": "text/csv"
+     }
+    ],
+    "identifier": "https://data.cityofnewyork.us/api/views/g5ah-i2sh",
+    "issued": "2019-12-09",
+    "keyword": [
+     "access; connectivity; internet service provider;  telecommunications; mobile telecommunications; planning; digital divide; digital inclusion; digital equity",
+     "internet master plan; internet; broadband; broadband adoption; mobile; mobile broadband; mobile broadband adoption; cable; internet"
+    ],
+    "landingPage": "https://data.cityofnewyork.us/d/g5ah-i2sh",
+    "modified": "2022-09-23",
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "data.cityofnewyork.us"
+    },
+    "theme": [
+     "City Government"
+    ],
+    "title": "Internet Master Plan: Home Broadband and Mobile Broadband Adoption by PUMA"
+   },
+   "description": "The percentage of households that have both Home Broadband and Mobile Broadband subscriptions for each of New York City Public Use Microdata Areas.</p>\r\n<b>Data Limitations:</b> Data accuracy is limited as of the date of publication and by the methodology and accuracy of the original sources.  The City shall not be liable for any costs related to, or in reliance of, the data contained in these datasets.",
+   "distribution_titles": [],
+   "harvest_record": "https://catalog.data.gov/harvest_record/780ec3c5-8e16-41ed-b131-54f3ab9b7660",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/780ec3c5-8e16-41ed-b131-54f3ab9b7660/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "https://data.cityofnewyork.us/api/views/g5ah-i2sh",
+   "keyword": [
+    "access; connectivity; internet service provider;  telecommunications; mobile telecommunications; planning; digital divide; digital inclusion; digital equity",
+    "internet master plan; internet; broadband; broadband adoption; mobile; mobile broadband; mobile broadband adoption; cable; internet"
+   ],
+   "last_harvested_date": "2026-09-10T18:32:36.405989",
+   "organization": {
+    "aliases": [
+     ""
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "1149ee63-2fff-494e-82e5-9aace9d3b3bf",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/city_new_york_ny.png",
+    "name": "City of New York",
+    "organization_type": "City Government",
+    "slug": "nyc-ny"
+   },
+   "parent_identifier": null,
+   "popularity": 4,
+   "publisher": "data.cityofnewyork.us",
+   "slug": "internet-master-plan-home-broadband-and-mobile-broadband-adoption-by-puma",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [
+    "City Government"
+   ],
+   "title": "Internet Master Plan: Home Broadband and Mobile Broadband Adoption by PUMA",
+   "type": "dataset"
+  },
+  {
+   "_score": 113.56342,
+   "_sort": [
+    113.56342,
+    1,
+    "2bc2729c-50f9-4ed7-8cd7-2ab1d5213e88"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "accessRights": "public",
+    "accrualPeriodicity": "R/P6M",
+    "bureauCode": [
+     "005:55"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Gayle Doss",
+     "hasEmail": "mailto:gayle.doss@stl.usda.gov"
+    },
+    "description": "This data is used to determine eligibility for certain USDA broadband loan and grant programs.",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "description": "This map file contains information for determining property ineligible for broadband programs",
+      "downloadURL": "http://www.sc.egov.usda.gov/data/files/Broadband_Ineligible.zip",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "mediaType": "application/zip",
+      "title": "Property Ineligibilty - Broadband"
+     },
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "http://eligibility.sc.egov.usda.gov/eligibility/welcomeAction.do",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "mediaType": "text/html",
+      "title": "Housing Income Eligibility Calculator"
+     }
+    ],
+    "identifier": "USDA-RD-007",
+    "keyword": [
+     "Agriculture and Rural Development",
+     "Property",
+     "Rural Development",
+     "USDA",
+     "agriculture",
+     "broadband",
+     "data",
+     "eligibility",
+     "usda"
+    ],
+    "landingPage": {
+     "@type": "Document",
+     "accessURL": "http://www.sc.egov.usda.gov/data/data_files.html",
+     "title": "USDA Rural Development (RD) Property Eligibility - Broadband"
+    },
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "modified": "2014-05-01",
+    "programCode": [
+     "005:004"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "Rural Development, Department of Agriculture"
+    },
+    "title": "USDA Rural Development (RD) Property Eligibility - Broadband"
+   },
+   "description": "This data is used to determine eligibility for certain USDA broadband loan and grant programs.",
+   "distribution_titles": [
+    "Property Ineligibilty - Broadband",
+    "Housing Income Eligibility Calculator"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/4d7f1609-0781-4b2e-acfc-a0f1a8959b09",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/4d7f1609-0781-4b2e-acfc-a0f1a8959b09/raw",
+   "has_download": true,
+   "has_spatial": false,
+   "identifier": "USDA-RD-007",
+   "keyword": [
+    "Agriculture and Rural Development",
+    "Property",
+    "Rural Development",
+    "USDA",
+    "agriculture",
+    "broadband",
+    "data",
+    "eligibility",
+    "usda"
+   ],
+   "last_harvested_date": "2026-10-09T16:41:27.801275",
+   "organization": {
+    "aliases": [
+     "dept"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "352b4532-793d-4075-a03f-05b778a3c43a",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/usda.png",
+    "name": "Department of Agriculture",
+    "organization_type": "Federal Government",
+    "slug": "usda"
+   },
+   "parent_identifier": null,
+   "popularity": 1,
+   "publisher": "Rural Development, Department of Agriculture",
+   "slug": "usda-rural-development-rd-property-eligibility-broadband",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [],
+   "title": "USDA Rural Development (RD) Property Eligibility - Broadband",
+   "type": "dataset"
+  },
+  {
+   "_score": 112.12752,
+   "_sort": [
+    112.12752,
+    1,
+    "7922f9a2-59ee-4964-9744-055ed080286c"
+   ],
+   "access_level": "public",
+   "dcat": {
+    "@type": "dcat:Dataset",
+    "accessLevel": "public",
+    "accrualPeriodicity": "R/P6M",
+    "bureauCode": [
+     "006:60"
+    ],
+    "contactPoint": {
+     "@type": "vcard:Contact",
+     "fn": "Charles Franz",
+     "hasEmail": "mailto:cfranz@ntia.doc.gov"
+    },
+    "dataQuality": true,
+    "describedBy": "http://www.ntia.doc.gov/frnotices/2009/FR_BBNOFA_090709.pdf",
+    "description": "A searchable database of all applications received by the Broadband Technology and Opportunities Program (NTIA) and the Broadband Initiatives Program (RUS)",
+    "distribution": [
+     {
+      "@type": "dcat:Distribution",
+      "downloadURL": "http://www.ntia.doc.gov/broadbandgrants/applications/Comprehensive_Query_Results.xls",
+      "mediaType": "application/vnd.ms-excel",
+      "title": "Web Page"
+     }
+    ],
+    "identifier": "DOC-1321",
+    "issued": "2009-09-09",
+    "keyword": [
+     "ARRA",
+     "BIP",
+     "BTOP",
+     "NTIA",
+     "RUS",
+     "anchor institutions",
+     "applications",
+     "broadband",
+     "broadband adoption",
+     "end users",
+     "grants",
+     "loans",
+     "middle mile"
+    ],
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "modified": "2009-08-14",
+    "programCode": [
+     "006:065"
+    ],
+    "publisher": {
+     "@type": "org:Organization",
+     "name": "National Telecommunication and Information Administration, Department of Commerce"
+    },
+    "references": [
+     "http://www.ntia.doc.gov/frnotices/2009/FR_BBNOFA_090709.pdf"
+    ],
+    "spatial": "50 states, 5 territories, District of Columbia",
+    "temporal": "2009-07-14/2009-08-14",
+    "title": "Broadband Technologies Opportunities Program (BTOP) and Broadband Initiatives Program (BIP) Applications Database"
+   },
+   "description": "A searchable database of all applications received by the Broadband Technology and Opportunities Program (NTIA) and the Broadband Initiatives Program (RUS)",
+   "distribution_titles": [
+    "Web Page"
+   ],
+   "harvest_record": "https://catalog.data.gov/harvest_record/ea6459e8-2467-44ed-a66b-ee83ce19d282",
+   "harvest_record_raw": "https://catalog.data.gov/harvest_record/ea6459e8-2467-44ed-a66b-ee83ce19d282/raw",
+   "has_download": true,
+   "has_spatial": true,
+   "identifier": "DOC-1321",
+   "keyword": [
+    "ARRA",
+    "BIP",
+    "BTOP",
+    "NTIA",
+    "RUS",
+    "anchor institutions",
+    "applications",
+    "broadband",
+    "broadband adoption",
+    "end users",
+    "grants",
+    "loans",
+    "middle mile"
+   ],
+   "last_harvested_date": "2026-09-10T17:50:21.701470",
+   "organization": {
+    "aliases": [
+     "dept",
+     "doc"
+    ],
+    "code_repo_exempt": false,
+    "code_repo_url": null,
+    "description": null,
+    "id": "16980d1c-5e8f-4188-b962-42446f2d3f63",
+    "logo": "https://raw.githubusercontent.com/GSA/logo/refs/heads/master/commerce.png",
+    "name": "Department of Commerce",
+    "organization_type": "Federal Government",
+    "slug": "commerce"
+   },
+   "parent_identifier": null,
+   "popularity": 1,
+   "publisher": "National Telecommunication and Information Administration, Department of Commerce",
+   "slug": "broadband-technologies-opportunities-program-btop-and-broadband-initiatives-program-bip-ap",
+   "spatial_centroid": null,
+   "spatial_shape": null,
+   "theme": [],
+   "title": "Broadband Technologies Opportunities Program (BTOP) and Broadband Initiatives Program (BIP) Applications Database",
+   "type": "dataset"
+  }
+ ],
+ "sort": "relevance"
+}

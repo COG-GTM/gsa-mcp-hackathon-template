@@ -11,12 +11,12 @@ To add a prompt:
 
 from __future__ import annotations
 
-from example_server.prompts import example
+from datagov_catalog_mcp.prompts import find_data
 
 
 def register_prompts(mcp) -> None:
     """Register all prompts with the MCP server."""
-    example.register(mcp)
+    find_data.register(mcp)
 
 
 __all__ = ["register_prompts"]

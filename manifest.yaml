@@ -18,6 +18,8 @@ applications:
     health-check-http-endpoint: /health
     env:
       PYTHONUNBUFFERED: 1
+      # Must match the route below, or every request gets 421.
+      MCP_ALLOWED_HOSTS: datagov-catalog-mcp.app.cloud.gov
     routes:
       - route: datagov-catalog-mcp.app.cloud.gov
     disk_quota: 1G

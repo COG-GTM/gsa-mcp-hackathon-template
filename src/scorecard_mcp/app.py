@@ -22,6 +22,7 @@ import os
 
 from fastmcp import FastMCP
 
+from scorecard_mcp.api_key import install_log_redaction
 from scorecard_mcp.config import settings
 from scorecard_mcp.prompts import register_prompts
 from scorecard_mcp.resources import register_resources
@@ -29,6 +30,7 @@ from scorecard_mcp.routes import register_routes
 from scorecard_mcp.tools import register_tools
 
 logging.basicConfig(level=settings.log_level)
+install_log_redaction()
 
 mcp = FastMCP(
     name="College Scorecard MCP Server",

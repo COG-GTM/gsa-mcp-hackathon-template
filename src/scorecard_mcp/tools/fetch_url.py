@@ -11,8 +11,7 @@ from typing import Annotated, Any
 import httpx
 from fastmcp import FastMCP
 
-from scorecard_mcp.config import settings
-from scorecard_mcp.utils import logger
+from scorecard_mcp.api_key import ApiKeyError, current_api_key
 
 
 def register(mcp: FastMCP) -> None:
@@ -40,13 +39,18 @@ def register(mcp: FastMCP) -> None:
         added for you. Field names are listed in the data dictionary at
         https://collegescorecard.ed.gov/data/documentation/.
         """
-        logger.info("scorecard_fetch_url url=%s", url)
+        try:
+            key = current_api_key()
+        except ApiKeyError as exc:
+            return {"error": str(exc)}
         async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
             try:
-                response = await client.get(
-                    url, params={"api_key": settings.data_gov_api_key}
-                )
+                response = await client.get(url, headers={"X-Api-Key": key})
                 response.raise_for_status()
                 return response.json()
-            except Exception as exc:
-                return {"error": f"Request failed: {exc}"}
+            except httpx.HTTPStatusError as exc:
+                return {
+                    "error": f"Request failed with status {exc.response.status_code}."
+                }
+            except Exception:
+                return {"error": "Request failed."}

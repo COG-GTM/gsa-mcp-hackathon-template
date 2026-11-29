@@ -6,7 +6,9 @@ from typing import Annotated, Any
 
 from fastmcp import FastMCP
 
+from scorecard_mcp.api_key import ApiKeyError
 from scorecard_mcp.models import SEARCH_FIELDS, shape_school
+from scorecard_mcp.quota import quota
 from scorecard_mcp.utils import UpstreamServiceError, fetch_json, logger
 
 
@@ -51,15 +53,17 @@ def register(mcp: FastMCP) -> None:
 
         try:
             payload = await fetch_json("schools", params=params)
-        except UpstreamServiceError as exc:
+        except (ApiKeyError, UpstreamServiceError) as exc:
             return {"error": str(exc)}
 
         meta = payload["metadata"]
         schools = [shape_school(r, SEARCH_FIELDS) for r in payload["results"]]
-        return {
-            "total": meta["total"],
-            "page": meta["page"],
-            "per_page": meta["per_page"],
-            "has_more": (meta["page"] + 1) * meta["per_page"] < meta["total"],
-            "schools": schools,
-        }
+        return quota.annotate(
+            {
+                "total": meta["total"],
+                "page": meta["page"],
+                "per_page": meta["per_page"],
+                "has_more": (meta["page"] + 1) * meta["per_page"] < meta["total"],
+                "schools": schools,
+            }
+        )

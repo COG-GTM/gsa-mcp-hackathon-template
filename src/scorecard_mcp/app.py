@@ -22,6 +22,7 @@ import os
 
 from fastmcp import FastMCP
 
+from scorecard_mcp import __version__
 from scorecard_mcp.config import settings
 from scorecard_mcp.prompts import register_prompts
 from scorecard_mcp.resources import register_resources
@@ -32,6 +33,7 @@ logging.basicConfig(level=settings.log_level)
 
 mcp = FastMCP(
     name="College Scorecard MCP Server",
+    version=__version__,
     instructions=(
         "Look up U.S. colleges in the Department of Education's College "
         "Scorecard: search by name and state, then get admission rate, "

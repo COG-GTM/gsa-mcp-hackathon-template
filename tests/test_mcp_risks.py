@@ -134,6 +134,10 @@ def test_lock_version_and_published_digest_agree():
     assert published["toolDefinitionsDigest"] == lock["digest"]
 
 
+def test_server_reports_the_pinned_version():
+    assert mcp.version == __version__
+
+
 async def test_flipping_one_annotation_changes_the_digest():
     from fastmcp import FastMCP
 

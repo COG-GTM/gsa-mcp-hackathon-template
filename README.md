@@ -14,7 +14,7 @@ This is a hackathon prototype. It is not deployed anywhere.
 
 There is also one prompt (`compare_schools`) and one resource (`scorecard://info/about`).
 
-Every result is wrapped in an envelope that labels it as untrusted external data. Tools take ids and names from fixed lists, never a URL.
+Every successful result is wrapped in an envelope that labels it as untrusted external data; a failure is a top-level `error` written by the server. Tools take ids and names from fixed lists, never a URL.
 
 ## Changing a tool
 

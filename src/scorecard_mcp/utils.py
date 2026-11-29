@@ -22,6 +22,7 @@ logger = logging.getLogger("scorecard_mcp")
 # explicit timeout. Bump this for large exports.
 DEFAULT_TIMEOUT = 30.0
 MAX_RESPONSE_BYTES = 5_000_000
+MAX_ERROR_BYTES = 4_096
 
 # Keep outbound origins operator-controlled. Do not replace this with a tool
 # argument; add another narrowly scoped client when integrating another API.
@@ -47,8 +48,8 @@ class _KeyRejected(Exception):
         self.code = code
 
 
-def _rate_limited_error() -> UpstreamServiceError:
-    minutes = max(1, round(quota.seconds_blocked() / 60))
+def _rate_limited_error(key: str) -> UpstreamServiceError:
+    minutes = max(1, round(quota.seconds_blocked(key) / 60))
     return UpstreamServiceError(
         "The api.data.gov rate limit for this server is used up. The limit is "
         "shared by every user of this server. Do not retry now; try again in "
@@ -58,8 +59,13 @@ def _rate_limited_error() -> UpstreamServiceError:
 
 async def _key_rejection_code(response: httpx.Response) -> str | None:
     """Return the api.data.gov error code if a 403 is about the API key."""
+    body = bytearray()
+    async for chunk in response.aiter_bytes():
+        body.extend(chunk)
+        if len(body) > MAX_ERROR_BYTES:
+            return None
     try:
-        code = json.loads(await response.aread())["error"]["code"]
+        code = json.loads(body)["error"]["code"]
     except (ValueError, KeyError, TypeError):
         return None
     return code if code in KEY_REJECTED_CODES else None
@@ -105,10 +111,10 @@ async def fetch_json(
         UpstreamServiceError: with a sanitized message for external failures.
     """
     safe_path = _validate_relative_path(path)
-    if quota.seconds_blocked():
-        raise _rate_limited_error()
-
     key = current_api_key()
+    if quota.seconds_blocked(key):
+        raise _rate_limited_error(key)
+
     try:
         return await _get_json(safe_path, params, headers, timeout, key)
     except _KeyRejected as rejected:
@@ -156,8 +162,8 @@ async def _get_json(
                     quota.remaining,
                 )
                 if response.status_code == 429:
-                    quota.block(response.headers)
-                    raise _rate_limited_error()
+                    quota.block(response.headers, key)
+                    raise _rate_limited_error(key)
                 if response.status_code == 403:
                     code = await _key_rejection_code(response)
                     if code:

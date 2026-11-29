@@ -178,6 +178,27 @@ async def test_no_upstream_calls_while_rate_limited(scorecard_api, monkeypatch):
     assert len(scorecard_api.requests) == 2
 
 
+async def test_rotated_key_is_not_held_back_by_the_old_keys_block(
+    scorecard_api, key_file
+):
+    scorecard_api.add("error_429_over_rate_limit")
+    scorecard_api.add("school_131496")
+
+    await call("scorecard_get_school", {"school_id": "131496"})
+    key_file.write_text("new-key\n")
+    result = await call("scorecard_get_school", {"school_id": "131496"})
+
+    assert result["name"] == "Georgetown University"
+
+
+async def test_unreadable_key_file_is_a_clear_error(scorecard_api, key_file):
+    key_file.write_bytes(b"\xff\xfe\x00")
+
+    result = await call("scorecard_get_school", {"school_id": "131496"})
+
+    assert "could not read its API key file" in result["error"]
+
+
 async def test_result_warns_when_shared_quota_is_nearly_gone(scorecard_api):
     scorecard_api.add(
         "school_131496",

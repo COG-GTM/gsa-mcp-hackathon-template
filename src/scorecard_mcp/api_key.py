@@ -25,7 +25,7 @@ def current_api_key() -> str:
     if fresh.data_gov_api_key_file:
         try:
             key = Path(fresh.data_gov_api_key_file).read_text().strip()
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             raise ApiKeyError(
                 "The server could not read its API key file. "
                 "This is a server configuration problem; retrying will not help."

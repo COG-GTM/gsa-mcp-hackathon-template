@@ -17,6 +17,10 @@ cp .env.example .env
 uv sync
 ```
 
+Then edit `.env` and set `DATA_GOV_API_KEY`. Get a free key at
+https://api.data.gov/signup/. The server has no default key; without one,
+every tool returns a configuration error.
+
 ## 3. Run the server
 
 ```bash

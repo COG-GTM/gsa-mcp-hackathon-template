@@ -8,6 +8,13 @@
 #   cf target -o <your-org> -s <your-space>
 #   cf push
 #
+# The API key is never stored in this file. Push with --no-start, set it,
+# then start the app:
+#
+#   cf push --no-start
+#   cf set-env scorecard-mcp-server DATA_GOV_API_KEY <your key>
+#   cf start scorecard-mcp-server
+#
 # Rename the app and route to something unique to you before pushing.
 applications:
   - name: scorecard-mcp-server

@@ -22,6 +22,7 @@ class Quota:
         self.limit: int | None = None
         self.remaining: int | None = None
         self.blocked_until: float = 0.0
+        self.blocked_key: str | None = None
 
     def update(self, headers: Mapping[str, str]) -> None:
         """Record the counters from any api.data.gov response."""
@@ -30,13 +31,20 @@ class Quota:
         if limit.isdigit() and remaining.isdigit():
             self.limit, self.remaining = int(limit), int(remaining)
 
-    def block(self, headers: Mapping[str, str]) -> None:
-        """api.data.gov answered 429: stop calling it until the block lifts."""
+    def block(self, headers: Mapping[str, str], key: str) -> None:
+        """api.data.gov answered 429: stop calling it until the block lifts.
+
+        The block belongs to the key that was limited. A rotated key starts
+        with its own quota.
+        """
         retry_after = headers.get("retry-after", "")
         seconds = int(retry_after) if retry_after.isdigit() else DEFAULT_BLOCK_SECONDS
         self.blocked_until = time.monotonic() + seconds
+        self.blocked_key = key
 
-    def seconds_blocked(self) -> int:
+    def seconds_blocked(self, key: str) -> int:
+        if key != self.blocked_key:
+            return 0
         return max(0, round(self.blocked_until - time.monotonic()))
 
     def is_low(self) -> bool:

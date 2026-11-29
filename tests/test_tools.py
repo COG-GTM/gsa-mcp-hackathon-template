@@ -63,4 +63,4 @@ async def test_upstream_error_is_returned_as_error(scorecard_api):
 
     result = await call("scorecard_get_school", {"school_id": "131496"})
 
-    assert result == {"error": "Upstream service returned status 403."}
+    assert "rejected this server's API key (API_KEY_INVALID)" in result["error"]

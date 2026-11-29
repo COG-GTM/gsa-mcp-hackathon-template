@@ -6,7 +6,9 @@ from typing import Annotated, Any
 
 from fastmcp import FastMCP
 
+from scorecard_mcp.api_key import ApiKeyError
 from scorecard_mcp.models import DETAIL_FIELDS, shape_school
+from scorecard_mcp.quota import quota
 from scorecard_mcp.utils import UpstreamServiceError, fetch_json, logger
 
 
@@ -36,9 +38,9 @@ def register(mcp: FastMCP) -> None:
                 "schools",
                 params={"id": school_id, "fields": ",".join(DETAIL_FIELDS)},
             )
-        except UpstreamServiceError as exc:
+        except (ApiKeyError, UpstreamServiceError) as exc:
             return {"error": str(exc)}
 
         if not payload["results"]:
             return {"error": f"No school found with id {school_id}."}
-        return shape_school(payload["results"][0], DETAIL_FIELDS)
+        return quota.annotate(shape_school(payload["results"][0], DETAIL_FIELDS))

@@ -1,0 +1,26 @@
+{
+  "recorded": "2026-11-29",
+  "request": {
+    "method": "GET",
+    "path": "/ed/collegescorecard/v1/schools",
+    "query": {
+      "id": "131496",
+      "fields": "id"
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "69568",
+      "x-ratelimit-limit": "10",
+      "x-ratelimit-remaining": "0"
+    },
+    "json": {
+      "error": {
+        "code": "OVER_RATE_LIMIT",
+        "message": "You have exceeded your rate limit. Try again later or contact us for assistance: https://api.data.gov:443"
+      }
+    }
+  }
+}

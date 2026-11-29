@@ -30,8 +30,11 @@ class Settings(BaseSettings):
 
     # ── Dataset API keys ──────────────────────────────────────────────────────
     # College Scorecard is served through api.data.gov, which needs a key.
-    # Sign up at https://api.data.gov/signup/ and set DATA_GOV_API_KEY.
-    data_gov_api_key: str = "DEMO_KEY"
+    # Sign up at https://api.data.gov/signup/ and set DATA_GOV_API_KEY, or
+    # point DATA_GOV_API_KEY_FILE at a file the platform's secret store mounts.
+    # There is no default: a missing key is an error, not a silent DEMO_KEY.
+    data_gov_api_key: str = ""
+    data_gov_api_key_file: str = ""
 
     log_level: str = "INFO"
 

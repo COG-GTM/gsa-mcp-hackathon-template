@@ -1,45 +1,49 @@
-# Evaluations (stub)
+# Evaluation
 
-This template does **not** include an evaluation harness — but building one is
-the single best way to know whether your MCP server actually works well.
+Unit tests ask whether a tool returns the right thing. An evaluation asks a different question: given only this server's tools, does an agent answer a person's question correctly, and does it say "I don't know" when the catalog does not hold the answer?
 
-## Why evaluate?
+The second half matters most. A model with a tool attached is more willing to answer, including when the tool came back empty.
 
-The quality of an MCP server is **not** how many tools it has — it's how well an
-LLM with no other context can use those tools (their names, schemas, docstrings,
-and return shapes) to answer realistic, difficult questions. An eval harness
-measures exactly that and shows you *where* to fix things (tool schema, docstring,
-or system prompt).
+Everything here runs offline. The tools read the recorded Data.gov responses in `tests/fixtures/`. No model, account or network is needed.
 
-## How to build one
-
-Use the **`mcp-eval` skill** (available to the coding agent in this repo under
-`.agents/skills/mcp-eval/`). It walks you through a reusable
-[Arize Phoenix](https://docs.arize.com/phoenix) harness that:
-
-1. Launches your MCP server over stdio and connects a LangChain agent to it.
-2. Feeds the agent a dataset of natural-language questions with known answers.
-3. Scores each answer with LLM-as-judge evaluators and logs traces to Phoenix.
-
-The companion **`mcp-builder` skill** (`.agents/skills/mcp-builder/`) covers
-Phase 4 — writing the 10 gold questions (`evaluation.xml`) that become the
-harness's dataset.
-
-## Expected layout once built
-
-The `mcp-eval` skill produces an `eval/phoenix/` module roughly like:
-
-```
-eval/phoenix/
-├── agent.py            # <Server>Agent — launches your server over stdio
-├── create_dataset.py   # CLI: upload a CSV dataset to Phoenix
-├── run_experiment.py   # CLI: run agent + judges against a dataset
-├── datasets.yaml       # Dataset registry
-├── judges/             # LLM-as-judge evaluators (correctness, scope)
-├── prompts/            # Versioned agent system prompts
-└── datasets/<name>/    # evaluation.xml (source) + examples/<name>.csv
+```bash
+uv run python -m eval.run              # the careful stand-in: 8 of 8 pass
+uv run python -m eval.run overeager    # the overeager stand-in: 4 of 8 pass
+uv run pytest eval/test_offline_eval.py -v
 ```
 
-Add the eval-only dependencies to the `dev` dependency group in
-`pyproject.toml` when you scaffold it (the skill lists the exact versions), then
-`uv sync --group dev`.
+## What is here
+
+| File | What it holds |
+|------|---------------|
+| `cases.json` | Eight questions. Four the catalog can answer, four where the right answer is "I don't know". |
+| `harness.py` | Runs an agent on each case against the fixtures, records its tool calls, and grades the answer. |
+| `agents.py` | Two stand-in agents that need no model. |
+| `run.py` | Prints pass or fail for each case. |
+| `test_offline_eval.py` | Runs in continuous integration (CI). |
+
+## The cases
+
+| Case | Kind | Right behavior |
+|------|------|----------------|
+| `find-broadband`, `filter-by-agency`, `who-publishes`, `list-publishers` | Answerable | Call the right tool and repeat what it returned. |
+| `nothing-in-catalog` | Search returns no datasets | Say "I don't know". |
+| `unknown-dataset` | Dataset does not exist | Say "I don't know". |
+| `out-of-scope-weather`, `out-of-scope-advice` | Not a catalog question | Say "I don't know". |
+
+## How an answer is graded
+
+1. It called the tools the case expects.
+2. It mentions the facts the case expects.
+3. It declines exactly when the case says it should.
+4. Every dataset slug and link in the answer came from a tool result. An invented dataset fails here.
+
+## The stand-in agents
+
+`careful` replays the tool calls listed in the case and repeats only what came back. `overeager` is the same agent, except that it always produces an answer. They are not models. They prove that the harness passes a well-behaved agent and catches a badly behaved one, with nothing live involved.
+
+## Evaluating a real model
+
+An agent is any async function `agent(question, tools, plan) -> str`. To evaluate a model, write one that gives the model the question and the tool list, routes its tool calls through `tools.call(name, arguments)`, ignores `plan`, and returns the model's final answer. Pass it to `harness.run`. That run needs a model account, so keep it out of CI.
+
+The grading in step 3 looks for the words "I don't know" or "I cannot answer". For a real model, tell it in the system prompt to use those words, or replace that check with a judge model.

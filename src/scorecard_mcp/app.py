@@ -17,18 +17,18 @@ All real logic lives in the submodules:
 
 from __future__ import annotations
 
-import logging
 import os
 
 from fastmcp import FastMCP
 
 from scorecard_mcp.config import settings
+from scorecard_mcp.logging_utils import configure_logging
 from scorecard_mcp.prompts import register_prompts
 from scorecard_mcp.resources import register_resources
 from scorecard_mcp.routes import register_routes
 from scorecard_mcp.tools import register_tools
 
-logging.basicConfig(level=settings.log_level)
+configure_logging(settings.log_level)
 
 mcp = FastMCP(
     name="College Scorecard MCP Server",

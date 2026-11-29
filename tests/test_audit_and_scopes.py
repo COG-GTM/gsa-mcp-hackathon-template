@@ -102,3 +102,12 @@ async def test_rejected_input_is_an_error_and_is_not_copied_into_the_log(
     assert record["outcome"] == "error"
     assert record["target"] == "invalid"
     assert "123-45-6789" not in caplog.text
+
+
+async def test_unknown_tool_name_is_not_copied_into_the_log(sign_in, audit, caplog):
+    _, call = sign_in("staff-casey")
+    await call("text a caller typed", {})
+
+    (record,) = audit.refresh()
+    assert (record["tool"], record["outcome"]) == ("unknown", "error")
+    assert "text a caller typed" not in caplog.text

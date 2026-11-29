@@ -25,6 +25,8 @@ from fastmcp.exceptions import NotFoundError
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 
+from case_status_server.auth import TOOL_SCOPES
+
 CASE_ID_PATTERN = re.compile(r"CS-\d{4}-\d{6}")
 
 audit_log = logging.getLogger("case_status.audit")
@@ -71,6 +73,7 @@ class AuditMiddleware(Middleware):
     async def on_call_tool(self, context: MiddlewareContext, call_next):
         token = get_access_token()
         arguments = context.message.arguments or {}
+        known = context.message.name in TOOL_SCOPES
         outcome = "error"
         try:
             result = await call_next(context)
@@ -79,14 +82,14 @@ class AuditMiddleware(Middleware):
             return result
         except NotFoundError:
             # A tool the caller's scopes do not allow is hidden from them.
-            outcome = "denied"
+            outcome = "denied" if known else "error"
             raise
         finally:
             write_audit_record(
                 time=datetime.now(UTC).isoformat(timespec="seconds"),
                 user=token.claims.get("sub") if token else None,
                 agent=token.client_id if token else None,
-                tool=context.message.name,
+                tool=context.message.name if known else "unknown",
                 arguments_sha256=arguments_hash(arguments),
                 target=_target(arguments),
                 outcome=outcome,

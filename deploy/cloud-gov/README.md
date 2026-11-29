@@ -6,10 +6,12 @@ This server checks two headers on every HTTP request:
 
 | Header | Allowed values | Otherwise |
 |--------|----------------|-----------|
-| `Host` | `localhost`, `127.0.0.1`, and each name in `MCP_ALLOWED_HOSTS` | `421 Misdirected Request` |
-| `Origin` | absent (clients that are not browsers), the server's own origin, and each origin in `MCP_ALLOWED_ORIGINS` | `403 Forbidden` |
+| `Host` | `localhost`, `127.0.0.1`, the address the server listens on, and each name in `MCP_ALLOWED_HOSTS` | `421 Misdirected Request` |
+| `Origin` | absent (clients that are not browsers), `https://` plus each allowed hostname, and each origin in `MCP_ALLOWED_ORIGINS` | `403 Forbidden` |
 
-`/health` and `/version` skip the `Host` check, because platform health checks call the container by IP address.
+Platform health checks call the container by its own IP address, which is why that address is allowed.
+
+This applies on every platform, not only cloud.gov. On IBM Code Engine or Databricks Apps, the public hostname is assigned at deploy time: set `MCP_ALLOWED_HOSTS` to it after the first deploy, then redeploy.
 
 ## Deploy to cloud.gov
 

@@ -8,7 +8,7 @@ BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 call() {  # call <port> [extra curl arguments]
   local port=$1; shift
   echo "\$ curl -i http://127.0.0.1:$port/mcp -H 'Host: $HOSTNAME' $*"
-  curl -s -i --max-time 5 "http://127.0.0.1:$port/mcp" \
+  curl -sS -i --max-time 5 --retry 15 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/mcp" \
     -H "Host: $HOSTNAME" \
     -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' \

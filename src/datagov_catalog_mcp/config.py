@@ -49,7 +49,11 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> list[str]:
-        return self._split(self.mcp_allowed_origins)
+        # The platform router ends TLS and passes plain HTTP to the server, so
+        # the server cannot tell that a page served from its own hostname is
+        # same-origin. List the HTTPS origin of each allowed hostname.
+        own = [f"https://{host}" for host in self.allowed_hosts]
+        return own + self._split(self.mcp_allowed_origins)
 
 
 settings = Settings()

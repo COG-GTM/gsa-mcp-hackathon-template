@@ -94,11 +94,18 @@ The signing key is generated at startup. There is no private key in the reposito
 
 ## Access today
 
-This is the prototype approach and it is not suitable for real controlled data:
+The `/mcp` endpoint is an OAuth 2.1 resource server, as the MCP authorization specification (revision 2026-07-28) requires:
 
-- The `/mcp` endpoint does not check who is calling.
-- The server calls the case API with one shared service key (`CASE_API_KEY`), so every caller gets everything the server can see, and the case API's own records show the server as the caller.
-- The mock identity provider is in the repository but the server does not use it yet.
+- It publishes protected-resource metadata ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728)) at `/.well-known/oauth-protected-resource/mcp`, naming its resource identifier and the identity provider that issues its tokens.
+- A request without a valid token gets `401` and a `WWW-Authenticate` header that points to that metadata.
+- Every request is checked for signature, issuer, expiry and audience. A token issued for any other service is refused.
+
+Settings: `MCP_RESOURCE_URL`, `IDP_ISSUER`, `IDP_JWKS_URI` (see `.env.example`). The code is in `src/case_status_server/auth.py`.
+
+Still the prototype approach, and not suitable for real controlled data:
+
+- The server calls the case API with one shared service key (`CASE_API_KEY`), so every signed-in caller gets everything the server can see, and the case API's own records show the server as the caller.
+- Any valid token can call any tool. Scopes are not checked yet.
 
 ## Not done yet
 

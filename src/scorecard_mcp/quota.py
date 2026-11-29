@@ -21,8 +21,7 @@ class Quota:
     def __init__(self) -> None:
         self.limit: int | None = None
         self.remaining: int | None = None
-        self.blocked_until: float = 0.0
-        self.blocked_key: str | None = None
+        self.blocked: dict[str, float] = {}  # key -> when its block lifts
 
     def update(self, headers: Mapping[str, str]) -> None:
         """Record the counters from any api.data.gov response."""
@@ -39,13 +38,10 @@ class Quota:
         """
         retry_after = headers.get("retry-after", "")
         seconds = int(retry_after) if retry_after.isdigit() else DEFAULT_BLOCK_SECONDS
-        self.blocked_until = time.monotonic() + seconds
-        self.blocked_key = key
+        self.blocked[key] = time.monotonic() + seconds
 
     def seconds_blocked(self, key: str) -> int:
-        if key != self.blocked_key:
-            return 0
-        return max(0, round(self.blocked_until - time.monotonic()))
+        return max(0, round(self.blocked.get(key, 0.0) - time.monotonic()))
 
     def is_low(self) -> bool:
         if not self.limit or self.remaining is None:

@@ -20,7 +20,13 @@ def current_api_key() -> str:
     DATA_GOV_API_KEY_FILE (a file mounted by the secret store) wins over
     DATA_GOV_API_KEY (environment or .env).
     """
-    fresh = Settings()
+    try:
+        fresh = Settings()
+    except ValueError:
+        raise ApiKeyError(
+            "The server's configuration is invalid. "
+            "This is a server configuration problem; retrying will not help."
+        ) from None
     key = fresh.data_gov_api_key
     if fresh.data_gov_api_key_file:
         try:

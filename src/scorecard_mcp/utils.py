@@ -68,7 +68,7 @@ async def _key_rejection_code(response: httpx.Response) -> str | None:
         code = json.loads(body)["error"]["code"]
     except (ValueError, KeyError, TypeError):
         return None
-    return code if code in KEY_REJECTED_CODES else None
+    return code if isinstance(code, str) and code in KEY_REJECTED_CODES else None
 
 
 def _validate_relative_path(path: str) -> str:
@@ -121,6 +121,8 @@ async def fetch_json(
         code = rejected.code
         new_key = current_api_key()
         if new_key != key:
+            if quota.seconds_blocked(new_key):
+                raise _rate_limited_error(new_key) from None
             logger.warning("api key rejected code=%s, retrying with new key", code)
             try:
                 return await _get_json(safe_path, params, headers, timeout, new_key)

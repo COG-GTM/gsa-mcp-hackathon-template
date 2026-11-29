@@ -59,7 +59,7 @@ class RecordedApi:
 def clean_state(monkeypatch):
     """Each test starts with a known key and no remembered quota."""
     monkeypatch.setenv("DATA_GOV_API_KEY", TEST_KEY)
-    monkeypatch.delenv("DATA_GOV_API_KEY_FILE", raising=False)
+    monkeypatch.setenv("DATA_GOV_API_KEY_FILE", "")  # also overrides a local .env
     quota.__init__()
 
 

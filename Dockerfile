@@ -9,6 +9,8 @@
 # at :8080/health (and a liveness check at :8080/live). app.py auto-selects HTTP because PORT is set below.
 
 FROM python:3.11-slim
+# Lets the MCP Registry confirm this image belongs to the server in server.json.
+LABEL io.modelcontextprotocol.server.name="io.github.COG-GTM/datagov-catalog-mcp"
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1

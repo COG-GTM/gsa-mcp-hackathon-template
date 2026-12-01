@@ -104,12 +104,43 @@ def test_allowlisted_origins_are_served(allowlisted):
     assert initialize(HOSTNAME, origin=f"https://{HOSTNAME}").status_code == 200
 
 
-@pytest.mark.parametrize("pattern", ["*", "*.app.cloud.gov", "https://*"])
-def test_wildcards_are_refused(monkeypatch: pytest.MonkeyPatch, pattern: str):
-    monkeypatch.setattr(settings, "mcp_allowed_hosts", pattern)
-    monkeypatch.setattr(settings, "mcp_allowed_origins", pattern)
+@pytest.mark.parametrize("name", ["mcp_allowed_hosts", "mcp_allowed_origins"])
+@pytest.mark.parametrize("pattern", ["*", "*.app.cloud.gov", "https://*", "[a-z]"])
+def test_wildcards_are_refused(
+    monkeypatch: pytest.MonkeyPatch, name: str, pattern: str
+):
+    monkeypatch.setattr(settings, name, pattern)
     with pytest.raises(ValueError, match="wildcards are not allowed"):
         server.transport_security()
+
+
+def test_bracketed_ipv6_host_is_not_a_wildcard(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(settings, "mcp_allowed_hosts", "[2001:db8::1]:8080")
+    assert initialize("[2001:db8::1]:8080").status_code == 200
+    assert initialize("[2001:db8::3]:8080").status_code == 421
+
+
+@pytest.mark.parametrize(
+    "env",
+    [{"PORT": "8080"}, {"MCP_TRANSPORT": "streamable-http"}],
+    ids=["platform", "streamable-http"],
+)
+def test_both_http_start_paths_turn_the_check_on(
+    monkeypatch: pytest.MonkeyPatch, env: dict
+):
+    for name in ("PORT", "DATABRICKS_APP_PORT"):
+        monkeypatch.delenv(name, raising=False)
+    if "PORT" in env:
+        monkeypatch.setenv("PORT", env["PORT"])
+    else:
+        monkeypatch.setattr(settings, "mcp_transport", env["MCP_TRANSPORT"])
+    calls = []
+    monkeypatch.setattr(server.mcp, "run", lambda **kwargs: calls.append(kwargs))
+
+    server.main()
+
+    assert calls[0]["host_origin_protection"] is True
+    assert "allowed_hosts" in calls[0] and "allowed_origins" in calls[0]
 
 
 def test_clients_that_send_no_origin_still_work():

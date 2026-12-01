@@ -18,6 +18,8 @@ applications:
     health-check-http-endpoint: /health
     env:
       PYTHONUNBUFFERED: 1
+      # Must match the route below, or the server answers 421.
+      MCP_ALLOWED_HOSTS: scorecard-mcp-server.app.cloud.gov
     routes:
       - route: scorecard-mcp-server.app.cloud.gov
     disk_quota: 1G

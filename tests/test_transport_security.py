@@ -45,10 +45,11 @@ def http_app():
 
 
 def initialize(host: str, origin: str | None = None):
+    """Send initialize as the platform router does: plain HTTP after TLS ends."""
     headers = dict(MCP_HEADERS)
     if origin:
         headers["Origin"] = origin
-    with TestClient(http_app(), base_url=f"https://{host}") as client:
+    with TestClient(http_app(), base_url=f"http://{host}") as client:
         return client.post("/mcp", json=INITIALIZE, headers=headers)
 
 
@@ -101,6 +102,14 @@ def test_allowlisted_hostname_is_served(allowlisted):
 def test_allowlisted_origins_are_served(allowlisted):
     assert initialize(HOSTNAME, origin=AGENT_ORIGIN).status_code == 200
     assert initialize(HOSTNAME, origin=f"https://{HOSTNAME}").status_code == 200
+
+
+@pytest.mark.parametrize("pattern", ["*", "*.app.cloud.gov", "https://*"])
+def test_wildcards_are_refused(monkeypatch: pytest.MonkeyPatch, pattern: str):
+    monkeypatch.setattr(settings, "mcp_allowed_hosts", pattern)
+    monkeypatch.setattr(settings, "mcp_allowed_origins", pattern)
+    with pytest.raises(ValueError, match="wildcards are not allowed"):
+        server.transport_security()
 
 
 def test_clients_that_send_no_origin_still_work():

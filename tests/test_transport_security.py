@@ -105,7 +105,9 @@ def test_allowlisted_origins_are_served(allowlisted):
 
 
 @pytest.mark.parametrize("name", ["mcp_allowed_hosts", "mcp_allowed_origins"])
-@pytest.mark.parametrize("pattern", ["*", "*.app.cloud.gov", "https://*", "[a-z]"])
+@pytest.mark.parametrize(
+    "pattern", ["*", "*.app.cloud.gov", "https://*", "[a-z]", "[2001:db8::1]"]
+)
 def test_wildcards_are_refused(
     monkeypatch: pytest.MonkeyPatch, name: str, pattern: str
 ):

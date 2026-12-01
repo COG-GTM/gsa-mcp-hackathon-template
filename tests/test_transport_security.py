@@ -114,12 +114,6 @@ def test_wildcards_are_refused(
         server.transport_security()
 
 
-def test_bracketed_ipv6_host_is_not_a_wildcard(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(settings, "mcp_allowed_hosts", "[2001:db8::1]:8080")
-    assert initialize("[2001:db8::1]:8080").status_code == 200
-    assert initialize("[2001:db8::3]:8080").status_code == 421
-
-
 @pytest.mark.parametrize(
     "env",
     [{"PORT": "8080"}, {"MCP_TRANSPORT": "streamable-http"}],

@@ -46,6 +46,26 @@ register_resources(mcp)
 register_routes(mcp)
 
 
+def transport_security() -> dict:
+    """Host and Origin checks for the HTTP transport.
+
+    FastMCP ships with these checks off. Without them, a web page on any site
+    can point a visitor's browser at this server (DNS rebinding) and call its
+    tools. The MCP specification requires servers to validate Origin for that
+    reason.
+
+    A request whose Host is not on the allowlist gets 421 Misdirected Request.
+    A request whose Origin is not on the allowlist gets 403. localhost and the
+    address the server is listening on are always allowed, which is how
+    platform health checks reach it.
+    """
+    return {
+        "host_origin_protection": True,
+        "allowed_hosts": settings.allowed_hosts,
+        "allowed_origins": settings.allowed_origins,
+    }
+
+
 def main() -> None:
     """Start the server, choosing a transport based on the environment.
 
@@ -60,12 +80,18 @@ def main() -> None:
     platform_port = os.getenv("DATABRICKS_APP_PORT") or os.getenv("PORT")
 
     if platform_port:
-        mcp.run(transport="http", host="0.0.0.0", port=int(platform_port))
+        mcp.run(
+            transport="http",
+            host="0.0.0.0",
+            port=int(platform_port),
+            **transport_security(),
+        )
     elif settings.mcp_transport == "streamable-http":
         mcp.run(
             transport="streamable-http",
             host=settings.mcp_host,
             port=settings.mcp_port,
+            **transport_security(),
         )
     else:
         mcp.run(transport="stdio")

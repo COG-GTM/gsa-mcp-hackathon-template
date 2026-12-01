@@ -28,12 +28,39 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
 
+    # Transport security (HTTP only)
+    # Hostnames this server answers to, comma separated, for example
+    # "scorecard-mcp-server.app.cloud.gov". localhost is always allowed. A
+    # request for any other Host is refused with 421 Misdirected Request.
+    mcp_allowed_hosts: str = ""
+    # Browser origins allowed to call the server, comma separated, for example
+    # "https://agent.example.gov". A request from a page on any other origin
+    # is refused with 403. Requests with no Origin header (every client that is
+    # not a browser) are not affected.
+    mcp_allowed_origins: str = ""
+
     # ── Dataset API keys ──────────────────────────────────────────────────────
     # College Scorecard is served through api.data.gov, which needs a key.
     # Sign up at https://api.data.gov/signup/ and set DATA_GOV_API_KEY.
     data_gov_api_key: str = "DEMO_KEY"
 
     log_level: str = "INFO"
+
+    @staticmethod
+    def _split(value: str) -> list[str]:
+        return [item.strip() for item in value.split(",") if item.strip()]
+
+    @property
+    def allowed_hosts(self) -> list[str]:
+        return self._split(self.mcp_allowed_hosts)
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        # The platform router ends TLS and passes plain HTTP to the server, so
+        # the server cannot tell that a page served from its own hostname is
+        # same-origin. List the HTTPS origin of each allowed hostname.
+        own = [f"https://{host}" for host in self.allowed_hosts]
+        return own + self._split(self.mcp_allowed_origins)
 
 
 settings = Settings()

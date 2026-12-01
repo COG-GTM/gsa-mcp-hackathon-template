@@ -33,10 +33,11 @@ class Settings(BaseSettings):
     # "scorecard-mcp-server.app.cloud.gov". localhost is always allowed. A
     # request for any other Host is refused with 421 Misdirected Request.
     mcp_allowed_hosts: str = ""
-    # Browser origins allowed to call the server, comma separated, for example
+    # Browser origins that pass the Origin check, comma separated, for example
     # "https://agent.example.gov". A request from a page on any other origin
     # is refused with 403. Requests with no Origin header (every client that is
-    # not a browser) are not affected.
+    # not a browser) are not affected. The server sends no CORS headers, so
+    # listing an origin here is not enough for a page on it to call /mcp.
     mcp_allowed_origins: str = ""
 
     # ── Dataset API keys ──────────────────────────────────────────────────────

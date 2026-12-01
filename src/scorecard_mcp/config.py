@@ -48,7 +48,16 @@ class Settings(BaseSettings):
 
     @staticmethod
     def _split(value: str) -> list[str]:
-        return [item.strip() for item in value.split(",") if item.strip()]
+        items = [item.strip() for item in value.split(",") if item.strip()]
+        for item in items:
+            # FastMCP matches entries as glob patterns. A pattern such as "*"
+            # would switch the check off, so only exact names are accepted.
+            if any(char in item for char in "*?["):
+                raise ValueError(
+                    f"{item!r}: wildcards are not allowed in MCP_ALLOWED_HOSTS "
+                    "or MCP_ALLOWED_ORIGINS. List each name exactly."
+                )
+        return items
 
     @property
     def allowed_hosts(self) -> list[str]:

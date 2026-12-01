@@ -25,6 +25,18 @@ async def test_all_tools_are_listed():
 
 
 @pytest.mark.asyncio
+async def test_every_tool_description_has_an_as_of_freshness_note():
+    tools = await mcp.list_tools()
+    assert tools
+    for tool in tools:
+        description = " ".join((tool.description or "").split())
+        assert "Freshness:" in description, tool.name
+        note = description.split("Freshness:", 1)[1]
+        assert "as of" in note, tool.name
+        assert "https://catalog.data.gov/api/v1/" in note, tool.name
+
+
+@pytest.mark.asyncio
 async def test_search_lists_matching_datasets(catalog):
     result = await call("datagov_search_datasets", {"query": "broadband"})
     text = result.content[0].text

@@ -33,10 +33,12 @@ def register(mcp: FastMCP) -> None:
         Returns a Markdown list of matching datasets with the publisher and
         the slug to pass to datagov_get_dataset.
 
-        Freshness: results are as of the time of the call. Each call queries
-        the live catalog at https://catalog.data.gov/api/v1/; this server
-        caches nothing. The list carries no dates. Call datagov_get_dataset
-        for a dataset's own dates.
+        Freshness: results are Data.gov's copy as of the time of the call.
+        Each call queries the live catalog at https://catalog.data.gov/api/v1/;
+        this server caches nothing. That is when the list was retrieved, not
+        how current each dataset is: Data.gov's copy can lag the publisher.
+        The list carries no dates. Call datagov_get_dataset for a dataset's
+        own dates.
         """
         params = {"q": query, "per_page": limit}
         if organization:

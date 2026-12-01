@@ -20,9 +20,11 @@ def register(mcp: FastMCP) -> None:
     ) -> dict[str, Any]:
         """Get the full catalog record for one dataset, including its files.
 
-        Freshness: the record is as of the time of the call. Each call queries
-        the live catalog at https://catalog.data.gov/api/v1/; this server
-        caches nothing. The dataset's own dates come from the record:
+        Freshness: the record is Data.gov's copy as of the time of the call.
+        Each call queries the live catalog at https://catalog.data.gov/api/v1/;
+        this server caches nothing. That is when the record was retrieved, not
+        how current the dataset is: Data.gov's copy can lag the publisher.
+        The dataset's own dates come from the record:
         `last_harvested_date` is when Data.gov last pulled it from the
         publisher, and `dcat.modified` is when the publisher last changed it.
         """

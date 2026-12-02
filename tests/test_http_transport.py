@@ -60,6 +60,7 @@ def no_platform_env(monkeypatch):
         "MCP_ALLOWED_ORIGINS",
     ):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(fastmcp.settings, "http_host_origin_protection", "auto")
     monkeypatch.setattr(fastmcp.settings, "http_allowed_hosts", None)
     monkeypatch.setattr(fastmcp.settings, "http_allowed_origins", None)
 
@@ -159,6 +160,14 @@ def test_explicit_host_list_replaces_cloud_foundry_routes(monkeypatch):
 def test_platform_with_no_host_list_accepts_any_host():
     assert transport.allowed_hosts(True, make_settings()) == ["*"]
     assert transport.allowed_hosts(False, make_settings()) == []
+
+
+def test_fastmcp_strict_protection_keeps_host_check_on_a_platform(monkeypatch):
+    monkeypatch.setattr(fastmcp.settings, "http_host_origin_protection", True)
+    assert transport.allowed_hosts(True, make_settings()) == []
+    with make_client(platform=True) as client:
+        assert post_mcp(client, Host="attacker.example").status_code == 421
+        assert post_mcp(client).status_code == 200
 
 
 def test_explicit_bind_name_is_an_allowed_host():

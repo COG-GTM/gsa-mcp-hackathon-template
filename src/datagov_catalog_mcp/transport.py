@@ -183,6 +183,10 @@ def allowed_hosts(platform: bool, config: Settings | None = None) -> list[str]:
         hosts.append(config.mcp_host)
     if hosts or not platform:
         return hosts
+    # FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true asks for strict checks: keep
+    # them rather than falling back to any Host.
+    if fastmcp.settings.http_host_origin_protection is True:
+        return hosts
     logger.warning(
         "MCP_ALLOWED_HOSTS is not set: accepting any Host header. "
         "Set it to the hostname clients use to reach this server."

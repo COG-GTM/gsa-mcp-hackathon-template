@@ -14,6 +14,9 @@
 #
 #   cf add-network-policy <gateway-app> datagov-catalog-mcp --protocol tcp --port 8080
 #
+# `cf push` keeps routes the app already has. If it was pushed before with a
+# public route, remove that route with `cf unmap-route` (see deploy/README.md).
+#
 # The server accepts the route's hostname in the Host header automatically. See
 # deploy/README.md ("cloud.gov") for the details.
 #

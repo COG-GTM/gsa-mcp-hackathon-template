@@ -46,7 +46,9 @@ defaults:
   server's own origin nor listed in `MCP_ALLOWED_ORIGINS` gets HTTP 403. Clients
   that send no `Origin` header (most MCP clients) are not affected. Behind a
   gateway that ends TLS, a browser's origin is `https://…` while the server sees
-  `http://…`, so list browser origins in `MCP_ALLOWED_ORIGINS`.
+  `http://…`, so list browser origins in `MCP_ALLOWED_ORIGINS`. That setting
+  only passes the origin check. It does not add CORS headers, so a browser
+  client on another origin also needs CORS handled at the gateway.
 - `/health` skips both checks so a platform health probe can call the container
   directly.
 
@@ -85,9 +87,16 @@ same cloud.gov organization:
 3. The gateway calls `http://datagov-catalog-mcp.apps.internal:8080/mcp` over
    the platform's container network.
 
+`cf push` does not remove routes an app already has. If the app was pushed
+before with a public route, remove it:
+`cf unmap-route datagov-catalog-mcp app.cloud.gov --hostname datagov-catalog-mcp`,
+then check `cf routes`.
+
 This repository does not include a gateway. To try the server without one, map
 a public route yourself (`cf map-route datagov-catalog-mcp app.cloud.gov
---hostname <name>`); that exposes an endpoint with no authentication.
+--hostname <name>`) and then `cf restart datagov-catalog-mcp`, because the
+allowed hosts are read at start. That exposes an endpoint with no
+authentication.
 
 The IBM Code Engine kits still create an application with a public address.
 

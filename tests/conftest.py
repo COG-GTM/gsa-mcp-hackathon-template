@@ -12,8 +12,8 @@ import httpx
 import pytest
 
 # The server refuses to start without a service key, so set the mock's key
-# before anything imports the server's settings.
-os.environ.setdefault("CASE_API_KEY", "local-dev-service-key")
+# before anything imports the server's settings. Tests never use a real key.
+os.environ["CASE_API_KEY"] = "local-dev-service-key"
 
 from case_status_server import utils  # noqa: E402
 from mocks.case_api import app as case_api  # noqa: E402

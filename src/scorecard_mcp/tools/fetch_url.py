@@ -7,12 +7,16 @@ tool lets the model write its own query URL for anything else.
 from __future__ import annotations
 
 from typing import Annotated, Any
+from urllib.parse import parse_qsl, urlsplit
 
-import httpx
 from fastmcp import FastMCP
 
-from scorecard_mcp.config import settings
-from scorecard_mcp.utils import logger
+from scorecard_mcp.utils import (
+    API_BASE_URL,
+    UpstreamServiceError,
+    fetch_json,
+    logger,
+)
 
 
 def register(mcp: FastMCP) -> None:
@@ -40,13 +44,15 @@ def register(mcp: FastMCP) -> None:
         added for you. Field names are listed in the data dictionary at
         https://collegescorecard.ed.gov/data/documentation/.
         """
-        logger.info("scorecard_fetch_url url=%s", url)
-        async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
-            try:
-                response = await client.get(
-                    url, params={"api_key": settings.data_gov_api_key}
-                )
-                response.raise_for_status()
-                return response.json()
-            except Exception as exc:
-                return {"error": f"Request failed: {exc}"}
+        # The key is only ever sent to the Scorecard API origin.
+        if not url.startswith(API_BASE_URL):
+            return {"error": f"url must start with {API_BASE_URL}"}
+        parsed = urlsplit(url)
+        path = parsed.path.removeprefix(urlsplit(API_BASE_URL).path)
+        logger.info("scorecard_fetch_url path=%r", path)
+        try:
+            return await fetch_json(
+                path, params=dict(parse_qsl(parsed.query, keep_blank_values=True))
+            )
+        except (UpstreamServiceError, ValueError) as exc:
+            return {"error": str(exc)}

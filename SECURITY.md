@@ -2,7 +2,9 @@
 
 As a U.S. Government agency, the General Services Administration (GSA) takes seriously our responsibility to protect the public's information, including financial and personal information, from unwarranted disclosure.
 
-Software developed by the U.S. General Services Administration (GSA) is subject to the GSA Vulnerability Disclosure Policy.
+Software developed by the U.S. General Services Administration (GSA) is subject to the [GSA Vulnerability Disclosure Policy](https://www.gsa.gov/vulnerability-disclosure-policy).
+
+To report a vulnerability, follow that policy: email [gsa-vulnerability-reports@gsa.gov](mailto:gsa-vulnerability-reports@gsa.gov) or submit a report through the [vulnerability disclosure platform](https://bugcrowd.com/engagements/gsa-vdp) it links to. Do not open a public issue for a suspected vulnerability.
 
 Please consult our policy for:
 

@@ -25,7 +25,9 @@ MAX_SUMMARY_CHARS = 500
 MAX_DESCRIPTION_CHARS = 4000
 MAX_LIST_ITEMS = 50
 
-URL_PATTERN = re.compile(r"(?i)(https?|ftp)://[^\s\x00-\x1f\x7f]+")
+URL_PATTERN = re.compile(
+    r"(?i)(https?|ftp)://[^\s\x00-\x1f\x7f/?#]+[^\s\x00-\x1f\x7f]*"
+)
 
 CONTENT_NOTICE = (
     "Titles, descriptions and other text fields are written by the publishing "

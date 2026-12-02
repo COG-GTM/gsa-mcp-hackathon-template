@@ -471,6 +471,8 @@ def test_optional_url_returns_web_links_unchanged():
         "java&#115;cript:alert(1)",
         "data:text/html,<script>alert(1)</script>",
         "https://example.gov/a b",
+        "https://?download=1",
+        "https:///path",
         "https://example.gov/" + "a" * 2000,
         "see the agency website",
         7,

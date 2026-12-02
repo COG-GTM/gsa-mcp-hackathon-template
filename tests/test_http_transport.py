@@ -145,6 +145,17 @@ def test_cloud_foundry_routes_are_allowed_hosts(monkeypatch):
     ]
 
 
+def test_explicit_host_list_replaces_cloud_foundry_routes(monkeypatch):
+    public = "datagov-catalog-mcp.app.cloud.gov"
+    internal = "datagov-catalog-mcp.apps.internal"
+    monkeypatch.setenv("VCAP_APPLICATION", json.dumps({"application_uris": [public]}))
+    config = make_settings(mcp_allowed_hosts=internal)
+    assert transport.allowed_hosts(True, config) == [internal]
+    with make_client(platform=True, mcp_allowed_hosts=internal) as client:
+        assert post_mcp(client, Host=public).status_code == 421
+        assert post_mcp(client, Host=internal).status_code == 200
+
+
 def test_platform_with_no_host_list_accepts_any_host():
     assert transport.allowed_hosts(True, make_settings()) == ["*"]
     assert transport.allowed_hosts(False, make_settings()) == []

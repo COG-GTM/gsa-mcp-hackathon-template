@@ -173,8 +173,11 @@ def allowed_hosts(platform: bool, config: Settings | None = None) -> list[str]:
     hosts = [
         *_split(config.mcp_allowed_hosts),
         *(fastmcp.settings.http_allowed_hosts or []),
-        *_cloud_foundry_hosts(),
     ]
+    # Mapped routes are trusted only when the operator listed no hosts: a
+    # public route left over from an earlier push must not be allowed silently.
+    if not hosts:
+        hosts = _cloud_foundry_hosts()
     # A name the operator chose to listen on is a name clients will use.
     if "mcp_host" in config.model_fields_set and config.mcp_host not in UNSPECIFIED:
         hosts.append(config.mcp_host)

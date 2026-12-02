@@ -38,8 +38,9 @@ defaults:
   both.
 - **Host check.** A request whose `Host` header is not allowed gets HTTP 421.
   Localhost is always allowed. Add the hostname clients use with
-  `MCP_ALLOWED_HOSTS` (comma-separated). On cloud.gov the app's routes are read
-  from `VCAP_APPLICATION` and allowed automatically. On a platform with no host
+  `MCP_ALLOWED_HOSTS` (comma-separated). On cloud.gov, when no host list is set, the
+  app's routes are read from `VCAP_APPLICATION` and allowed; a host list
+  replaces them, so a leftover public route is refused. On a platform with no host
   list, any `Host` is accepted and the server logs a warning at start; set
   `MCP_ALLOWED_HOSTS` there.
 - **Origin check.** A request with an `Origin` header that is neither the

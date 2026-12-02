@@ -348,7 +348,7 @@ async def test_get_dataset_accepts_the_shapes_publishers_use(monkeypatch):
             "distribution": [
                 {"title": "File", "downloadURL": "https://example.gov/f.csv"},
                 "not an object",
-                {"title": ["a list"], "mediaType": 7},
+                {"title": ["a list"], "mediaType": 7, "format": "CSV"},
             ],
         },
     }
@@ -363,6 +363,7 @@ async def test_get_dataset_accepts_the_shapes_publishers_use(monkeypatch):
     assert data["distribution_count"] == 2
     assert data["distributions"][0]["download_url"] == "https://example.gov/f.csv"
     assert data["distributions"][1]["title"] is None
+    assert data["distributions"][1]["format"] == "CSV"
 
 
 # --- datagov_list_organizations ----------------------------------------------

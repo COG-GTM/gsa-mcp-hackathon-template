@@ -3,21 +3,127 @@
 from __future__ import annotations
 
 from typing import Annotated, Any
-from urllib.parse import quote
 
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from pydantic import Field, ValidationError
 
-from datagov_catalog_mcp.utils import fetch_json
+from datagov_catalog_mcp.tools._results import (
+    MAX_DESCRIPTION_CHARS,
+    MAX_LIST_ITEMS,
+    MAX_SLUG_LENGTH,
+    MAX_TITLE_CHARS,
+    SLUG_PATTERN,
+    Contact,
+    DatasetRecord,
+    Distribution,
+    catalog_url,
+    clean_list,
+    clean_text,
+    make_source,
+    organization_ref,
+    unexpected_response,
+)
+from datagov_catalog_mcp.utils import UpstreamServiceError, fetch_json
+
+MAX_URL_CHARS = 2000
+
+
+def _not_found(dataset: str) -> ToolError:
+    return ToolError(
+        f"No dataset with the slug '{dataset}' was found on Data.gov. "
+        "Use datagov_search_datasets to find the right slug."
+    )
+
+
+def _distribution(item: dict[str, Any]) -> Distribution:
+    return Distribution(
+        title=clean_text(item.get("title"), MAX_TITLE_CHARS),
+        format=clean_text(item.get("mediaType") or item.get("format"), 100),
+        download_url=clean_text(item.get("downloadURL"), MAX_URL_CHARS),
+        access_url=clean_text(item.get("accessURL"), MAX_URL_CHARS),
+    )
+
+
+def _contact(dcat: dict[str, Any]) -> Contact | None:
+    point = dcat.get("contactPoint")
+    if not point:
+        return None
+    email = clean_text(point.get("hasEmail"), MAX_TITLE_CHARS)
+    return Contact(
+        name=clean_text(point.get("fn"), MAX_TITLE_CHARS),
+        email=email.removeprefix("mailto:") if email else None,
+    )
+
+
+def _record(item: dict[str, Any], path: str) -> DatasetRecord:
+    dcat = item.get("dcat") or {}
+    distributions = dcat.get("distribution") or []
+    slug = item["slug"]
+    return DatasetRecord(
+        source=make_source(path),
+        slug=slug,
+        title=clean_text(item["title"], MAX_TITLE_CHARS),
+        description=clean_text(item.get("description"), MAX_DESCRIPTION_CHARS),
+        organization=organization_ref(item),
+        publisher=clean_text(item.get("publisher"), MAX_TITLE_CHARS),
+        identifier=clean_text(item.get("identifier"), MAX_URL_CHARS),
+        access_level=clean_text(item.get("access_level"), 100),
+        license=clean_text(dcat.get("license"), MAX_URL_CHARS),
+        landing_page=clean_text(dcat.get("landingPage"), MAX_URL_CHARS),
+        issued=clean_text(dcat.get("issued"), 40),
+        modified=clean_text(dcat.get("modified"), 40),
+        last_harvested=clean_text(item.get("last_harvested_date"), 40),
+        keywords=clean_list(item.get("keyword")),
+        themes=clean_list(item.get("theme")),
+        contact=_contact(dcat),
+        distributions=[_distribution(d) for d in distributions[:MAX_LIST_ITEMS]],
+        distribution_count=len(distributions),
+        catalog_url=catalog_url(slug),
+    )
 
 
 def register(mcp: FastMCP) -> None:
     @mcp.tool(
         name="datagov_get_dataset",
-        annotations={"title": "Get a Data.gov dataset", "readOnlyHint": True},
+        annotations={
+            "title": "Get a Data.gov dataset",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
     )
     async def datagov_get_dataset(
-        dataset: Annotated[str, "Dataset slug or identifier from a search result."],
-    ) -> dict[str, Any]:
-        """Get the full catalog record for one dataset, including its files."""
-        payload = await fetch_json(f"dataset/{quote(dataset, safe='')}")
-        return payload["results"][0]
+        dataset: Annotated[
+            str,
+            Field(
+                description=(
+                    "Dataset slug from a search result, for example 'ca-broadband-map'."
+                ),
+                min_length=1,
+                max_length=MAX_SLUG_LENGTH,
+                pattern=SLUG_PATTERN,
+            ),
+        ],
+    ) -> DatasetRecord:
+        """Get the catalog record for one dataset, including its files.
+
+        The result names its source and retrieval time. If the slug is not
+        known, the error says to search first.
+        """
+        path = f"dataset/{dataset}"
+        try:
+            payload = await fetch_json(path)
+        except UpstreamServiceError as exc:
+            if exc.status_code == 404:
+                raise _not_found(dataset) from None
+            raise
+
+        try:
+            results = payload["results"]
+            if not results:
+                raise _not_found(dataset)
+            return _record(results[0], path)
+        except (KeyError, TypeError, AttributeError, ValidationError):
+            raise unexpected_response() from None

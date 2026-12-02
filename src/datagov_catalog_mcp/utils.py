@@ -25,6 +25,10 @@ API_BASE_URL = "https://catalog.data.gov/api/v1/"
 class UpstreamServiceError(RuntimeError):
     """Sanitized external-service failure safe to return to an MCP client."""
 
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 def _validate_relative_path(path: str) -> str:
     """Reject paths that could select or escape the configured API origin."""
@@ -85,7 +89,8 @@ async def fetch_json(
         raise
     except httpx.HTTPStatusError as exc:
         raise UpstreamServiceError(
-            f"Upstream service returned status {exc.response.status_code}."
+            f"Upstream service returned status {exc.response.status_code}.",
+            status_code=exc.response.status_code,
         ) from None
     except (httpx.DecodingError, json.JSONDecodeError, UnicodeDecodeError):
         raise UpstreamServiceError("Upstream service returned invalid JSON.") from None

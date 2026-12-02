@@ -48,7 +48,9 @@ async def test_key_is_sent_in_header_only(
 
     assert SECRET not in caplog.text
     assert SECRET not in output
-    if outcome != "school_131496":
+    if outcome == "school_131496":
+        assert "error" not in output
+    else:
         assert "error" in output
         assert "api.data.gov" not in output
     (request,) = scorecard_api.requests
@@ -73,13 +75,17 @@ async def test_fetch_url_drops_key_from_caller_url(scorecard_api, caplog):
 
     output = await call(
         "scorecard_fetch_url",
-        {"url": f"{SCHOOLS_URL}?id=131496&id=110635&fields=id&api_key={SECRET}"},
+        {
+            "url": f"{SCHOOLS_URL}?id=131496&id=110635&fields=id"
+            f"&api_key={SECRET}&API_KEY={SECRET}"
+        },
     )
 
     (request,) = scorecard_api.requests
     assert request.url.params.get_list("id") == ["131496", "110635"]
     assert request.url.params["fields"] == "id"
-    assert "api_key" not in request.url.params
+    assert "api_key" not in str(request.url).lower()
+    assert "Georgetown University" in output
     assert SECRET not in output
     assert SECRET not in caplog.text
 

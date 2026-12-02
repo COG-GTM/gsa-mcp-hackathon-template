@@ -19,8 +19,8 @@ ENV PORT=8080
 
 WORKDIR /app
 
-# uv 0.9.30, pinned by digest.
-COPY --from=ghcr.io/astral-sh/uv:0.9.30@sha256:538e0b39736e7feae937a65983e49d2ab75e1559d35041f9878b7b7e51de91e4 /uv /usr/local/bin/uv
+# uv 0.13.10, pinned by digest.
+COPY --from=ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f /uv /usr/local/bin/uv
 
 # Use the image's Python, and fail the build if uv.lock is missing or stale
 # instead of resolving new versions.
@@ -28,12 +28,13 @@ ENV UV_PYTHON_DOWNLOADS=never
 ENV UV_NO_CACHE=1
 ENV PATH=/app/.venv/bin:$PATH
 
-# Install the locked dependencies first for better layer caching.
-COPY pyproject.toml uv.lock README.md ./
+# Install only the locked, hash-checked dependencies. The project itself is
+# not built (that would fetch an unlocked build backend); it runs from
+# /app/src through PYTHONPATH.
+COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src
-RUN uv sync --locked --no-dev --no-editable
 
 EXPOSE 8080
 

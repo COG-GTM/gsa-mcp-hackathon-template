@@ -481,3 +481,9 @@ def test_optional_url_returns_web_links_unchanged():
 )
 def test_optional_url_drops_anything_that_is_not_a_web_link(value):
     assert optional_url(value, 2000) is None
+
+
+def test_clean_text_survives_an_overlong_character_reference():
+    assert clean_text("a &#" + "9" * 5000 + "; b &#x" + "f" * 5000 + "; c", 50) == (
+        "a \ufffd b \ufffd c"
+    )

@@ -84,7 +84,7 @@ async def fetch_json(
             async with client.stream(
                 "GET", safe_path, params=params, headers=headers
             ) as response:
-                logger.info("GET %s -> %s", response.url.path, response.status_code)
+                logger.info("GET %r -> %s", safe_path, response.status_code)
                 response.raise_for_status()
                 content = bytearray()
                 async for chunk in response.aiter_bytes():

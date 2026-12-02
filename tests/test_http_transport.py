@@ -94,6 +94,19 @@ def test_other_loopback_origin_is_rejected_unless_listed():
         assert post_mcp(client, Origin=other).status_code == 200
 
 
+def test_loopback_origin_matching_normalizes_ports_and_ipv6():
+    with make_client(base_url="http://localhost") as client:
+        assert post_mcp(client, Origin="http://localhost").status_code == 200
+        response = post_mcp(client, Host="localhost:80", Origin="http://localhost")
+        assert response.status_code == 200
+    listed = "http://localhost:80,http://[::1]:3000,http://127.0.0.1:5*"
+    with make_client(mcp_allowed_origins=listed) as client:
+        assert post_mcp(client, Origin="http://localhost").status_code == 200
+        assert post_mcp(client, Origin="http://[::1]:3000").status_code == 200
+        assert post_mcp(client, Origin="http://[::1]:3001").status_code == 403
+        assert post_mcp(client, Origin="http://127.0.0.1:5173").status_code == 200
+
+
 def test_same_origin_is_served():
     with make_client() as client:
         response = post_mcp(client, Origin=LOCAL)

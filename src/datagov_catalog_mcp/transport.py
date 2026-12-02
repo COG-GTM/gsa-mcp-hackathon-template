@@ -53,13 +53,26 @@ def _is_loopback(host: str | None) -> bool:
         return False
 
 
-def _netloc(value: str) -> tuple[str | None, str]:
-    """Hostname and lower-cased `host[:port]` of an Origin or a Host header."""
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _origin_parts(
+    value: str, scheme: str = "http"
+) -> tuple[str, str, int | None] | None:
+    """`(scheme, host, port)` of an Origin, or of a Host header given its scheme.
+
+    The scheme's default port is filled in, so `http://localhost` and
+    `http://localhost:80` compare equal.
+    """
     try:
-        parsed = urlsplit(value if "://" in value else f"//{value}")
-        return parsed.hostname, parsed.netloc.lower()
+        parsed = urlsplit(value.strip() if "://" in value else f"{scheme}://{value}")
+        port = parsed.port
     except ValueError:
-        return None, ""
+        return None
+    if not parsed.hostname:
+        return None
+    scheme = parsed.scheme.lower()
+    return scheme, parsed.hostname.lower(), port or DEFAULT_PORTS.get(scheme)
 
 
 class HostOriginGuard:
@@ -81,7 +94,7 @@ class HostOriginGuard:
         allowed_origins: list[str],
     ) -> None:
         self.app = app
-        self.allowed_origins = [o.rstrip("/").lower() for o in allowed_origins]
+        self.allowed_origins = [o.strip().rstrip("/").lower() for o in allowed_origins]
         self.guard = HostOriginGuardMiddleware(
             app,
             allowed_hosts=allowed_hosts,
@@ -100,17 +113,26 @@ class HostOriginGuard:
 
     def _foreign_loopback_origin(self, scope: Scope) -> bool:
         headers = Headers(scope=scope)
-        origin = headers.get("origin")
-        if not origin:
+        raw = headers.get("origin")
+        origin = _origin_parts(raw) if raw else None
+        host = _origin_parts(headers.get("host", ""), scope.get("scheme", "http"))
+        if not (origin and host):
             return False
-        origin_host, origin_netloc = _netloc(origin)
-        host, host_netloc = _netloc(headers.get("host", ""))
-        if not (_is_loopback(origin_host) and _is_loopback(host)):
+        if not (_is_loopback(origin[1]) and _is_loopback(host[1])):
             return False
-        if origin_netloc == host_netloc:
+        if origin[1:] == host[1:]:
             return False
-        normalized = origin.rstrip("/").lower()
-        return not any(fnmatchcase(normalized, p) for p in self.allowed_origins)
+        return not self._origin_listed(raw, origin)
+
+    def _origin_listed(self, raw: str, origin: tuple[str, str, int | None]) -> bool:
+        for entry in self.allowed_origins:
+            if entry == "*" or _origin_parts(entry) == origin:
+                return True
+            # Glob entries such as `http://localhost:*`. Entries with `[` are
+            # IPv6 literals, not character classes, and only match exactly.
+            if "*" in entry and "[" not in entry and fnmatchcase(raw.lower(), entry):
+                return True
+        return False
 
 
 def _split(value: str) -> list[str]:

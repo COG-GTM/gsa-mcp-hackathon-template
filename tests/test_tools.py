@@ -487,3 +487,9 @@ def test_clean_text_survives_an_overlong_character_reference():
     assert clean_text("a &#" + "9" * 5000 + "; b &#x" + "f" * 5000 + "; c", 50) == (
         "a \ufffd b \ufffd c"
     )
+
+
+def test_clean_text_decodes_character_references_once():
+    assert clean_text("caf&#0000000233; &amp;lt;b&amp;gt;", 50) == "café &lt;b&gt;"
+    nested = "a &amp;#" + "9" * 5000 + "; b"
+    assert clean_text(nested, 20) == "a &#999999999999999…"

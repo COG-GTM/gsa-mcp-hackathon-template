@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 from datetime import UTC, datetime
-from html import unescape
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urlencode
@@ -31,7 +30,7 @@ URL_PATTERN = re.compile(
 
 # No character has a decimal reference this long; Python refuses to convert
 # very long ones, so they are replaced before the text is parsed.
-OVERLONG_CHARREF = re.compile(r"&#[0-9]{8,};?")
+OVERLONG_CHARREF = re.compile(r"&#0*[1-9][0-9]{7,};?")
 
 CONTENT_NOTICE = (
     "Titles, descriptions and other text fields are written by the publishing "
@@ -185,7 +184,7 @@ def clean_text(value: Any, max_chars: int) -> str | None:
     parser = _TextExtractor()
     parser.feed(OVERLONG_CHARREF.sub("\ufffd", value))
     parser.close()
-    text = re.sub(r"\s+", " ", unescape(" ".join(parser.parts))).strip()
+    text = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
     if len(text) > max_chars:
         text = text[: max_chars - 1].rstrip() + "…"
     return text

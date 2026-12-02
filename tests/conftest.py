@@ -27,7 +27,7 @@ class RecordedApi:
 
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
-        self.queue: list[httpx.Response] = []
+        self.queue: list[httpx.Response | Exception] = []
 
     def add(self, name: str) -> None:
         recorded = load_fixture(name)["response"]
@@ -39,11 +39,17 @@ class RecordedApi:
             )
         )
 
+    def add_connect_error(self) -> None:
+        self.queue.append(httpx.ConnectError("connection refused"))
+
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if not self.queue:
             raise AssertionError(f"Unexpected request: {request.url.path}")
-        return self.queue.pop(0)
+        recorded = self.queue.pop(0)
+        if isinstance(recorded, Exception):
+            raise recorded
+        return recorded
 
 
 @pytest.fixture

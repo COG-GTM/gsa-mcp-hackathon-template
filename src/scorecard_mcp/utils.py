@@ -26,6 +26,11 @@ MAX_RESPONSE_BYTES = 5_000_000
 # argument; add another narrowly scoped client when integrating another API.
 API_BASE_URL = "https://api.data.gov/ed/collegescorecard/v1/"
 
+# api.data.gov accepts the key as a header. Never put it in the query string:
+# URLs end up in logs, error messages and proxy access logs.
+API_KEY_HEADER = "X-Api-Key"
+API_KEY_PARAM = "api_key"
+
 
 class UpstreamServiceError(RuntimeError):
     """Sanitized external-service failure safe to return to an MCP client."""
@@ -67,8 +72,11 @@ async def fetch_json(
         UpstreamServiceError: with a sanitized message for external failures.
     """
     safe_path = _validate_relative_path(path)
-    params = dict(params or {})
-    params["api_key"] = settings.data_gov_api_key
+    params = {k: v for k, v in (params or {}).items() if k.lower() != API_KEY_PARAM}
+    # Strip stray whitespace (e.g. a trailing newline from a secret file): an
+    # illegal header value is echoed in httpcore's DEBUG log of the failure.
+    api_key = settings.data_gov_api_key.strip()
+    headers = {**(headers or {}), API_KEY_HEADER: api_key}
     try:
         async with httpx.AsyncClient(
             base_url=API_BASE_URL,
@@ -79,7 +87,7 @@ async def fetch_json(
             async with client.stream(
                 "GET", safe_path, params=params, headers=headers
             ) as response:
-                logger.info("GET %s -> %s", response.url, response.status_code)
+                logger.info("GET %r -> %s", safe_path, response.status_code)
                 response.raise_for_status()
                 content = bytearray()
                 async for chunk in response.aiter_bytes():
@@ -98,9 +106,8 @@ async def fetch_json(
     except (httpx.DecodingError, json.JSONDecodeError, UnicodeDecodeError):
         raise UpstreamServiceError("Upstream service returned invalid JSON.") from None
     except httpx.RequestError as exc:
-        # Include the URL so timeouts are easier to debug.
         raise UpstreamServiceError(
-            f"Upstream service request failed: {exc.request.url}"
+            f"Upstream service request failed: {type(exc).__name__}."
         ) from None
 
 

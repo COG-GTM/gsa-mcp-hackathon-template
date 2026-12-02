@@ -73,11 +73,12 @@ async def test_fetch_url_drops_key_from_caller_url(scorecard_api, caplog):
 
     output = await call(
         "scorecard_fetch_url",
-        {"url": f"{SCHOOLS_URL}?id=131496&id=110635&api_key={SECRET}"},
+        {"url": f"{SCHOOLS_URL}?id=131496&id=110635&fields=id&api_key={SECRET}"},
     )
 
     (request,) = scorecard_api.requests
     assert request.url.params.get_list("id") == ["131496", "110635"]
+    assert request.url.params["fields"] == "id"
     assert "api_key" not in request.url.params
     assert SECRET not in output
     assert SECRET not in caplog.text

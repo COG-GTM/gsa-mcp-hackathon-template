@@ -8,11 +8,15 @@ Status: hackathon prototype. See [Known gaps](#known-gaps).
 
 ## Tools
 
-| Tool | What it does |
-|------|--------------|
-| `datagov_search_datasets` | Keyword search across the catalog, with an optional organization filter. |
-| `datagov_get_dataset` | Full catalog record for one dataset, by slug. |
-| `datagov_list_organizations` | Every organization that publishes to Data.gov, with dataset counts. |
+| Tool | What it does | Inputs and limits |
+|------|--------------|-------------------|
+| `datagov_search_datasets` | Keyword search across the catalog. Returns one page of datasets with the publisher, a short description and the modified date. | `query` (1 to 200 characters), `organization` (optional slug), `limit` (1 to 50, default 10), `cursor` (optional, `next_cursor` from the previous page) |
+| `datagov_get_dataset` | Catalog record for one dataset, with its files and links. An unknown slug gives an error that says to search first. | `dataset` (slug, 1 to 200 characters, lowercase letters, digits, `-` and `_`) |
+| `datagov_list_organizations` | Organizations that publish to Data.gov, with dataset counts. | `name_contains` (optional, 1 to 100 characters), `limit` (1 to 200, default 200), `offset` (0 to 10,000) |
+
+Every tool is read-only and declares all four annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`). Input outside the limits is rejected before any request is sent to Data.gov.
+
+Every tool returns a structured result with an output schema. Each result has a `source` object with the source name, the catalog API address that was requested, the retrieval time in UTC, and a notice that the text fields are third-party data. Text from publishers has HTML removed and is cut to a fixed length.
 
 There is also one prompt (`find_data`) and one resource (`datagov://about`).
 
@@ -86,8 +90,6 @@ manifest.yaml    cloud.gov deployment
 
 This is where we stopped at the end of the hackathon.
 
-- Search returns Markdown text and the first page only.
-- Tool results do not say where the data came from or how fresh it is.
 - No rate limiting. Every tool call goes straight to Data.gov.
 - Only tested on localhost. Not yet deployed behind a real hostname.
 - `/health` reports that the process is up. It does not check Data.gov.

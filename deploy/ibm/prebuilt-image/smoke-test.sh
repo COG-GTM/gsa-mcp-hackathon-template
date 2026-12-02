@@ -23,9 +23,8 @@ echo "PASS: health check 200"
 echo ""
 
 # MCP streamable-HTTP requires an Accept header advertising both content types.
-# A raw tools/list without the MCP `initialize` handshake may be rejected with
-# "Missing session ID" — that's EXPECTED and not a failure. Orchestrate (and
-# other real clients) perform the full handshake and discover tools correctly.
+# The server runs stateless, so a raw tools/list works without the MCP
+# `initialize` handshake and returns the tool list.
 echo "=== 2. MCP endpoint reachable: ${BASE_URL}/mcp ==="
 RESP="$(curl -s "${BASE_URL}/mcp" \
   -H 'Content-Type: application/json' \
@@ -34,11 +33,9 @@ RESP="$(curl -s "${BASE_URL}/mcp" \
 
 echo "${RESP}" | head -c 2000; echo ""
 
-if echo "${RESP}" | grep -qi "jsonrpc\|result\|Missing session ID"; then
+if echo "${RESP}" | grep -q '"result"'; then
   echo ""
-  echo "PASS: /mcp is reachable and speaking JSON-RPC."
-  echo "      (A 'Missing session ID' response is expected for a raw curl — a"
-  echo "       real MCP client performs the initialize handshake first.)"
+  echo "PASS: /mcp answered tools/list with no session (stateless)."
 else
   echo ""
   echo "WARN: unexpected /mcp response. If /health passed, register the server" >&2

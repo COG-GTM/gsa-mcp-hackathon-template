@@ -1,0 +1,123 @@
+"""HTTP transport settings: endpoint path, stateless mode, bind host, and the
+Host / Origin allow-list.
+
+These are set here, in the repository, so they do not depend on framework
+defaults. `app.py` passes `http_options()` to `mcp.run()`.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from typing import Any
+
+from fastmcp.server.http import HostOriginGuardMiddleware
+from starlette.middleware import Middleware
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from datagov_catalog_mcp.config import Settings, settings
+
+logger = logging.getLogger(__name__)
+
+# The one path that speaks MCP over Streamable HTTP.
+MCP_PATH = "/mcp"
+
+# No session is kept in a replica's memory: each request gets a new transport,
+# so any replica can answer any request.
+STATELESS_HTTP = True
+
+LOOPBACK_HOST = "127.0.0.1"
+ALL_INTERFACES = "0.0.0.0"
+
+# Platform health probes call the container directly, with a Host header the
+# allow-list cannot know in advance. /health returns a fixed body.
+UNGUARDED_PATHS = frozenset({"/health"})
+
+
+class HostOriginGuard:
+    """Reject requests whose Host or Origin header is not on the allow-list.
+
+    A Host that is not allowed gets HTTP 421. An Origin that is not allowed gets
+    HTTP 403. Requests with no Origin header (non-browser MCP clients) pass the
+    Origin check. Paths in `UNGUARDED_PATHS` skip both checks.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        allowed_hosts: list[str],
+        allowed_origins: list[str],
+    ) -> None:
+        self.app = app
+        self.guard = HostOriginGuardMiddleware(
+            app,
+            allowed_hosts=allowed_hosts,
+            allowed_origins=allowed_origins,
+            mode="strict",
+        )
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"] in UNGUARDED_PATHS:
+            await self.app(scope, receive, send)
+            return
+        await self.guard(scope, receive, send)
+
+
+def _split(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def _cloud_foundry_hosts() -> list[str]:
+    """Hostnames of the routes Cloud Foundry mapped to this app, if any."""
+    raw = os.getenv("VCAP_APPLICATION")
+    if not raw:
+        return []
+    try:
+        uris = json.loads(raw).get("application_uris") or []
+    except (ValueError, AttributeError):
+        return []
+    return [uri.split("/", 1)[0] for uri in uris if isinstance(uri, str) and uri]
+
+
+def bind_host(platform: bool, config: Settings = settings) -> str:
+    """Pick the interface to listen on.
+
+    Local runs listen on loopback only. On a hosting platform the router reaches
+    the container over its network interface, so the server listens on all
+    interfaces there. An explicit `MCP_HOST` wins in both cases.
+    """
+    if "mcp_host" in config.model_fields_set:
+        return config.mcp_host
+    return ALL_INTERFACES if platform else LOOPBACK_HOST
+
+
+def allowed_hosts(platform: bool, config: Settings = settings) -> list[str]:
+    """Host header values to accept, on top of loopback and the bind address."""
+    hosts = _split(config.mcp_allowed_hosts) + _cloud_foundry_hosts()
+    if hosts or not platform:
+        return hosts
+    logger.warning(
+        "MCP_ALLOWED_HOSTS is not set: accepting any Host header. "
+        "Set it to the hostname clients use to reach this server."
+    )
+    return ["*"]
+
+
+def http_options(platform: bool, config: Settings = settings) -> dict[str, Any]:
+    """Keyword arguments for `mcp.run()` / `mcp.http_app()` in HTTP mode."""
+    return {
+        "transport": "http",
+        "path": MCP_PATH,
+        "stateless_http": STATELESS_HTTP,
+        # FastMCP's built-in guard is replaced by HostOriginGuard below, which
+        # uses the same checks in strict mode and exempts the health probe.
+        "host_origin_protection": False,
+        "middleware": [
+            Middleware(
+                HostOriginGuard,
+                allowed_hosts=allowed_hosts(platform, config),
+                allowed_origins=_split(config.mcp_allowed_origins),
+            )
+        ],
+    }

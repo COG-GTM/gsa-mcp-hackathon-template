@@ -48,6 +48,11 @@ To run over Streamable HTTP instead:
 MCP_TRANSPORT=streamable-http uv run python main.py   # serves http://localhost:8000/mcp
 ```
 
+HTTP mode listens on `127.0.0.1` for local runs, serves stateless Streamable
+HTTP on `/mcp`, and rejects requests with a `Host` or `Origin` header it does
+not allow (HTTP 421 and 403). See [deploy/README.md](deploy/README.md#what-http-mode-does)
+for `MCP_HOST`, `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS`.
+
 Or in a container:
 
 ```bash

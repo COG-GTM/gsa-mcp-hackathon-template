@@ -6,12 +6,18 @@ process, so no socket is opened and no external account is needed.
 
 from __future__ import annotations
 
+import os
+
 import httpx
 import pytest
 
-from case_status_server import utils
-from mocks.case_api import app as case_api
-from mocks.idp import app as idp
+# The server refuses to start without a service key, so set the mock's key
+# before anything imports the server's settings. Tests never use a real key.
+os.environ["CASE_API_KEY"] = "local-dev-service-key"
+
+from case_status_server import utils  # noqa: E402
+from mocks.case_api import app as case_api  # noqa: E402
+from mocks.idp import app as idp  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

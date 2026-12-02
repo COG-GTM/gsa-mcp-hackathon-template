@@ -30,6 +30,7 @@ STATELESS_HTTP = True
 
 LOOPBACK_HOST = "127.0.0.1"
 ALL_INTERFACES = "0.0.0.0"
+UNSPECIFIED = frozenset({"", "0.0.0.0", "::"})
 
 # Platform health probes call the container directly, with a Host header the
 # allow-list cannot know in advance. /health returns a fixed body.
@@ -105,6 +106,9 @@ def allowed_hosts(platform: bool, config: Settings | None = None) -> list[str]:
         *(fastmcp.settings.http_allowed_hosts or []),
         *_cloud_foundry_hosts(),
     ]
+    # A name the operator chose to listen on is a name clients will use.
+    if "mcp_host" in config.model_fields_set and config.mcp_host not in UNSPECIFIED:
+        hosts.append(config.mcp_host)
     if hosts or not platform:
         return hosts
     logger.warning(

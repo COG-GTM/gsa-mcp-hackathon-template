@@ -60,6 +60,8 @@ def no_platform_env(monkeypatch):
         "MCP_ALLOWED_ORIGINS",
     ):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(fastmcp.settings, "http_allowed_hosts", None)
+    monkeypatch.setattr(fastmcp.settings, "http_allowed_origins", None)
 
 
 # ── Origin ────────────────────────────────────────────────────────────────────
@@ -124,6 +126,14 @@ def test_cloud_foundry_routes_are_allowed_hosts(monkeypatch):
 def test_platform_with_no_host_list_accepts_any_host():
     assert transport.allowed_hosts(True, make_settings()) == ["*"]
     assert transport.allowed_hosts(False, make_settings()) == []
+
+
+def test_explicit_bind_name_is_an_allowed_host():
+    named = make_settings(mcp_host="mcp.lan")
+    assert transport.allowed_hosts(False, named) == ["mcp.lan"]
+    assert transport.allowed_hosts(False, make_settings(mcp_host="0.0.0.0")) == []
+    with make_client(mcp_host="mcp.lan") as client:
+        assert post_mcp(client, Host="mcp.lan:8000").status_code == 200
 
 
 def test_fastmcp_allow_lists_are_honored(monkeypatch):
@@ -198,6 +208,8 @@ def test_platform_binds_to_all_interfaces_unless_host_is_set():
 def test_main_runs_stateless_http_on_the_platform_port(monkeypatch, env, host, port):
     for name in ("PORT", "DATABRICKS_APP_PORT"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(fastmcp.settings, "http_allowed_hosts", None)
+    monkeypatch.setattr(fastmcp.settings, "http_allowed_origins", None)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(transport, "settings", make_settings())

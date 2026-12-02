@@ -84,6 +84,8 @@ same cloud.gov organization:
 1. The gateway holds the public route and TLS ends there.
 2. Allow the gateway to reach the server:
    `cf add-network-policy <gateway-app> datagov-catalog-mcp --protocol tcp --port 8080`
+   (run it from the gateway's space; if this server is in another space, add
+   `-s <server-space>`)
 3. The gateway calls `http://datagov-catalog-mcp.apps.internal:8080/mcp` over
    the platform's container network.
 

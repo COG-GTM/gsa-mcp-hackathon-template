@@ -51,7 +51,9 @@ MCP_TRANSPORT=streamable-http uv run python main.py   # serves http://localhost:
 HTTP mode listens on `127.0.0.1` for local runs, serves stateless Streamable
 HTTP on `/mcp`, and rejects requests with a `Host` or `Origin` header it does
 not allow (HTTP 421 and 403). See [deploy/README.md](deploy/README.md#what-http-mode-does)
-for `MCP_HOST`, `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS`.
+for `MCP_HOST`, `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS`. If your `.env`
+was copied from an older `.env.example`, remove its `MCP_HOST=0.0.0.0` line;
+an explicit `MCP_HOST` still wins over the loopback default.
 
 Or in a container:
 

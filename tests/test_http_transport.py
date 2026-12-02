@@ -85,6 +85,15 @@ def test_request_without_origin_is_served():
     assert response.status_code == 200
 
 
+def test_other_loopback_origin_is_rejected_unless_listed():
+    other = "http://localhost:3000"
+    with make_client() as client:
+        assert post_mcp(client, Origin=other).status_code == 403
+        assert post_mcp(client, Origin="http://127.0.0.1:3000").status_code == 403
+    with make_client(mcp_allowed_origins=other) as client:
+        assert post_mcp(client, Origin=other).status_code == 200
+
+
 def test_same_origin_is_served():
     with make_client() as client:
         response = post_mcp(client, Origin=LOCAL)

@@ -10,11 +10,16 @@ from __future__ import annotations
 import json
 import logging
 import os
+from fnmatch import fnmatchcase
+from ipaddress import ip_address
 from typing import Any
+from urllib.parse import urlsplit
 
 import fastmcp
 from fastmcp.server.http import HostOriginGuardMiddleware
+from starlette.datastructures import Headers
 from starlette.middleware import Middleware
+from starlette.responses import Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from datagov_catalog_mcp.config import Settings, settings
@@ -37,12 +42,36 @@ UNSPECIFIED = frozenset({"", "0.0.0.0", "::"})
 UNGUARDED_PATHS = frozenset({"/health"})
 
 
+def _is_loopback(host: str | None) -> bool:
+    if not host:
+        return False
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _netloc(value: str) -> tuple[str | None, str]:
+    """Hostname and lower-cased `host[:port]` of an Origin or a Host header."""
+    try:
+        parsed = urlsplit(value if "://" in value else f"//{value}")
+        return parsed.hostname, parsed.netloc.lower()
+    except ValueError:
+        return None, ""
+
+
 class HostOriginGuard:
     """Reject requests whose Host or Origin header is not on the allow-list.
 
     A Host that is not allowed gets HTTP 421. An Origin that is not allowed gets
     HTTP 403. Requests with no Origin header (non-browser MCP clients) pass the
     Origin check. Paths in `UNGUARDED_PATHS` skip both checks.
+
+    FastMCP's guard lets any loopback Origin reach a loopback Host, whatever
+    the port. This one does not: another web app on the same machine is a
+    different origin and must be listed like any other.
     """
 
     def __init__(
@@ -52,6 +81,7 @@ class HostOriginGuard:
         allowed_origins: list[str],
     ) -> None:
         self.app = app
+        self.allowed_origins = [o.rstrip("/").lower() for o in allowed_origins]
         self.guard = HostOriginGuardMiddleware(
             app,
             allowed_hosts=allowed_hosts,
@@ -63,7 +93,24 @@ class HostOriginGuard:
         if scope["type"] == "http" and scope["path"] in UNGUARDED_PATHS:
             await self.app(scope, receive, send)
             return
+        if scope["type"] == "http" and self._foreign_loopback_origin(scope):
+            await Response("Forbidden Origin", status_code=403)(scope, receive, send)
+            return
         await self.guard(scope, receive, send)
+
+    def _foreign_loopback_origin(self, scope: Scope) -> bool:
+        headers = Headers(scope=scope)
+        origin = headers.get("origin")
+        if not origin:
+            return False
+        origin_host, origin_netloc = _netloc(origin)
+        host, host_netloc = _netloc(headers.get("host", ""))
+        if not (_is_loopback(origin_host) and _is_loopback(host)):
+            return False
+        if origin_netloc == host_netloc:
+            return False
+        normalized = origin.rstrip("/").lower()
+        return not any(fnmatchcase(normalized, p) for p in self.allowed_origins)
 
 
 def _split(value: str) -> list[str]:

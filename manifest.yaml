@@ -8,6 +8,18 @@
 #   cf target -o <your-org> -s <your-space>
 #   cf push
 #
+# The only route is internal (`apps.internal`): it is reachable from other apps
+# on the platform's container network, not from the internet. Put a gateway in
+# front, let TLS end there, and allow it to reach this app:
+#
+#   cf add-network-policy <gateway-app> datagov-catalog-mcp --protocol tcp --port 8080
+#
+# `cf push` keeps routes the app already has. If it was pushed before with a
+# public route, remove that route with `cf unmap-route` (see deploy/README.md).
+#
+# The server accepts the route's hostname in the Host header automatically. See
+# deploy/README.md ("cloud.gov") for the details.
+#
 # Rename the app and route to something unique to you before pushing.
 applications:
   - name: datagov-catalog-mcp
@@ -19,6 +31,6 @@ applications:
     env:
       PYTHONUNBUFFERED: 1
     routes:
-      - route: datagov-catalog-mcp.app.cloud.gov
+      - route: datagov-catalog-mcp.apps.internal
     disk_quota: 1G
     memory: 256M

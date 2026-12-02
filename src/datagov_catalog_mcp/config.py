@@ -25,8 +25,21 @@ class Settings(BaseSettings):
     # NOTE: app.py also auto-selects HTTP when a platform injects DATABRICKS_APP_PORT
     # or PORT, so you usually do NOT need to set this on a cloud host.
     mcp_transport: str = "stdio"
-    mcp_host: str = "0.0.0.0"
+
+    # ── HTTP server (only used when running over HTTP) ────────────────────────
+    # Interface to listen on. Loopback by default, so a local HTTP run is not
+    # reachable from other machines. When a platform injects a port and MCP_HOST
+    # is not set, the server listens on all interfaces (see transport.py).
+    mcp_host: str = "127.0.0.1"
     mcp_port: int = 8000
+
+    # Comma-separated Host header values to accept besides localhost, for
+    # example "datagov-catalog-mcp.apps.internal". Other hosts get HTTP 421.
+    mcp_allowed_hosts: str = ""
+    # Comma-separated browser origins to accept, for example
+    # "https://chat.example.gov". A request whose Origin header is neither
+    # listed here nor the server's own origin gets HTTP 403.
+    mcp_allowed_origins: str = ""
 
 
 settings = Settings()

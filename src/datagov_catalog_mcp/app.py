@@ -11,6 +11,7 @@ All real logic lives in the submodules:
   - resources/  static/semi-static data the client can read directly
   - routes.py   HTTP-only infrastructure (health check, etc.)
   - config.py   settings loaded from env vars / .env
+  - transport.py  HTTP path, stateless mode, bind host, Host / Origin allow-list
   - utils.py    shared HTTP client for the catalog API
 """
 
@@ -25,6 +26,7 @@ from datagov_catalog_mcp.prompts import register_prompts
 from datagov_catalog_mcp.resources import register_resources
 from datagov_catalog_mcp.routes import register_routes
 from datagov_catalog_mcp.tools import register_tools
+from datagov_catalog_mcp.transport import bind_host, http_options
 
 mcp = FastMCP(
     name="Data.gov Catalog",
@@ -53,16 +55,23 @@ def main() -> None:
          `MCP_HOST`:`MCP_PORT` (see config.py / .env).
       3. Otherwise → stdio, which is how local clients (Claude Desktop, Claude
          Code, Zed) launch the server as a subprocess.
+
+    HTTP mode always serves stateless Streamable HTTP on `/mcp` and checks the
+    Host and Origin headers (see transport.py).
     """
     platform_port = os.getenv("DATABRICKS_APP_PORT") or os.getenv("PORT")
 
     if platform_port:
-        mcp.run(transport="http", host="0.0.0.0", port=int(platform_port))
+        mcp.run(
+            host=bind_host(platform=True),
+            port=int(platform_port),
+            **http_options(platform=True),
+        )
     elif settings.mcp_transport == "streamable-http":
         mcp.run(
-            transport="streamable-http",
-            host=settings.mcp_host,
+            host=bind_host(platform=False),
             port=settings.mcp_port,
+            **http_options(platform=False),
         )
     else:
         mcp.run(transport="stdio")

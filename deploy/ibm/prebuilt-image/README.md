@@ -134,8 +134,8 @@ timeout when an agent makes its first tool call.
 bash deploy/ibm/prebuilt-image/smoke-test.sh https://<app>.<region>.codeengine.appdomain.cloud
 ```
 
-Expected: `/health` → 200 healthy; `/mcp` reachable (a raw curl may return
-"Missing session ID" — that's expected; a real client does the MCP handshake).
+Expected: `/health` → 200 healthy; `/mcp` answers a raw `tools/list` with the
+tool list (the server runs stateless, so no handshake is needed first).
 
 ---
 

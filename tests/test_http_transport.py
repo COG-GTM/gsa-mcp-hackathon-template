@@ -52,7 +52,14 @@ def tool_names(response) -> set[str]:
 
 @pytest.fixture(autouse=True)
 def no_platform_env(monkeypatch):
-    monkeypatch.delenv("VCAP_APPLICATION", raising=False)
+    for name in (
+        "VCAP_APPLICATION",
+        "MCP_HOST",
+        "MCP_PORT",
+        "MCP_ALLOWED_HOSTS",
+        "MCP_ALLOWED_ORIGINS",
+    ):
+        monkeypatch.delenv(name, raising=False)
 
 
 # ── Origin ────────────────────────────────────────────────────────────────────

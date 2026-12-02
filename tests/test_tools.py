@@ -11,7 +11,7 @@ from fastmcp.exceptions import ToolError
 
 from datagov_catalog_mcp import utils
 from datagov_catalog_mcp.app import mcp
-from datagov_catalog_mcp.tools._results import clean_text
+from datagov_catalog_mcp.tools._results import clean_text, optional_url
 from tests.conftest import PAGE_2_CURSOR
 
 TOOL_NAMES = {
@@ -447,3 +447,26 @@ def test_clean_text_strips_html_and_caps_length():
     )
     assert clean_text("abcdefghij", 5) == "abcd…"
     assert clean_text(None, 5) is None
+
+
+def test_optional_url_returns_web_links_unchanged():
+    link = "https://example.gov/data?year=2020&region=west&copy=1"
+    assert optional_url(link, 2000) == link
+    assert optional_url({"accessURL": f" {link} "}, 2000) == link
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "javascript:alert(1)",
+        "java&#115;cript:alert(1)",
+        "data:text/html,<script>alert(1)</script>",
+        "https://example.gov/a b",
+        "https://example.gov/" + "a" * 2000,
+        "see the agency website",
+        7,
+        None,
+    ],
+)
+def test_optional_url_drops_anything_that_is_not_a_web_link(value):
+    assert optional_url(value, 2000) is None

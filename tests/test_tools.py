@@ -326,6 +326,14 @@ async def test_get_dataset_reports_an_unexpected_upstream_shape(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("results", [None, {}, "text"])
+async def test_get_dataset_reports_results_that_are_not_a_list(monkeypatch, results):
+    serve(monkeypatch, httpx.Response(200, json={"results": results}))
+    with pytest.raises(ToolError, match="unexpected response"):
+        await call("datagov_get_dataset", {"dataset": "ca-broadband-map"})
+
+
+@pytest.mark.asyncio
 async def test_get_dataset_accepts_the_shapes_publishers_use(monkeypatch):
     """Some publishers send objects or lists where others send text."""
     item = {

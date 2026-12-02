@@ -131,6 +131,8 @@ def register(mcp: FastMCP) -> None:
 
         try:
             results = payload["results"]
+            if not isinstance(results, list):
+                raise unexpected_response()
             if not results:
                 raise _not_found(dataset)
             return _record(results[0], path)

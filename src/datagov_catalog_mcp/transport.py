@@ -12,6 +12,7 @@ import logging
 import os
 from typing import Any
 
+import fastmcp
 from fastmcp.server.http import HostOriginGuardMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -80,21 +81,30 @@ def _cloud_foundry_hosts() -> list[str]:
     return [uri.split("/", 1)[0] for uri in uris if isinstance(uri, str) and uri]
 
 
-def bind_host(platform: bool, config: Settings = settings) -> str:
+def bind_host(platform: bool, config: Settings | None = None) -> str:
     """Pick the interface to listen on.
 
     Local runs listen on loopback only. On a hosting platform the router reaches
     the container over its network interface, so the server listens on all
     interfaces there. An explicit `MCP_HOST` wins in both cases.
     """
+    config = config or settings
     if "mcp_host" in config.model_fields_set:
         return config.mcp_host
     return ALL_INTERFACES if platform else LOOPBACK_HOST
 
 
-def allowed_hosts(platform: bool, config: Settings = settings) -> list[str]:
-    """Host header values to accept, on top of loopback and the bind address."""
-    hosts = _split(config.mcp_allowed_hosts) + _cloud_foundry_hosts()
+def allowed_hosts(platform: bool, config: Settings | None = None) -> list[str]:
+    """Host header values to accept, on top of loopback and the bind address.
+
+    FastMCP's own `FASTMCP_HTTP_ALLOWED_HOSTS` setting is honored too.
+    """
+    config = config or settings
+    hosts = [
+        *_split(config.mcp_allowed_hosts),
+        *(fastmcp.settings.http_allowed_hosts or []),
+        *_cloud_foundry_hosts(),
+    ]
     if hosts or not platform:
         return hosts
     logger.warning(
@@ -104,7 +114,19 @@ def allowed_hosts(platform: bool, config: Settings = settings) -> list[str]:
     return ["*"]
 
 
-def http_options(platform: bool, config: Settings = settings) -> dict[str, Any]:
+def allowed_origins(config: Settings | None = None) -> list[str]:
+    """Browser origins to accept, on top of the server's own origin.
+
+    FastMCP's own `FASTMCP_HTTP_ALLOWED_ORIGINS` setting is honored too.
+    """
+    config = config or settings
+    return [
+        *_split(config.mcp_allowed_origins),
+        *(fastmcp.settings.http_allowed_origins or []),
+    ]
+
+
+def http_options(platform: bool, config: Settings | None = None) -> dict[str, Any]:
     """Keyword arguments for `mcp.run()` / `mcp.http_app()` in HTTP mode."""
     return {
         "transport": "http",
@@ -117,7 +139,7 @@ def http_options(platform: bool, config: Settings = settings) -> dict[str, Any]:
             Middleware(
                 HostOriginGuard,
                 allowed_hosts=allowed_hosts(platform, config),
-                allowed_origins=_split(config.mcp_allowed_origins),
+                allowed_origins=allowed_origins(config),
             )
         ],
     }

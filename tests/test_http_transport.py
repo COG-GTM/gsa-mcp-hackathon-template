@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import fastmcp
 import pytest
 from starlette.testclient import TestClient
 
@@ -118,6 +119,18 @@ def test_platform_with_no_host_list_accepts_any_host():
     assert transport.allowed_hosts(False, make_settings()) == []
 
 
+def test_fastmcp_allow_lists_are_honored(monkeypatch):
+    monkeypatch.setattr(fastmcp.settings, "http_allowed_hosts", ["mcp.example.gov"])
+    monkeypatch.setattr(
+        fastmcp.settings, "http_allowed_origins", ["https://chat.example.gov"]
+    )
+    assert transport.allowed_hosts(True, make_settings()) == ["mcp.example.gov"]
+    with make_client(platform=True) as client:
+        ok = post_mcp(client, Host="mcp.example.gov", Origin="https://chat.example.gov")
+        assert ok.status_code == 200
+        assert post_mcp(client, Host="evil.example").status_code == 421
+
+
 def test_health_probe_skips_the_host_check():
     with make_client() as client:
         response = client.get("/health", headers={"Host": "10.0.0.7:8080"})
@@ -180,6 +193,7 @@ def test_main_runs_stateless_http_on_the_platform_port(monkeypatch, env, host, p
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
+    monkeypatch.setattr(transport, "settings", make_settings())
     calls = []
     monkeypatch.setattr(app_module.mcp, "run", lambda **kwargs: calls.append(kwargs))
 

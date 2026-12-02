@@ -42,7 +42,8 @@ def _not_found(dataset: str) -> ToolError:
 def _distribution(item: dict[str, Any]) -> Distribution:
     return Distribution(
         title=optional_text(item.get("title"), MAX_TITLE_CHARS),
-        format=optional_text(item.get("mediaType") or item.get("format"), 100),
+        format=optional_text(item.get("mediaType"), 100)
+        or optional_text(item.get("format"), 100),
         download_url=optional_url(item.get("downloadURL"), MAX_URL_CHARS),
         access_url=optional_url(item.get("accessURL"), MAX_URL_CHARS),
     )

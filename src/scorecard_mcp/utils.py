@@ -73,7 +73,10 @@ async def fetch_json(
     """
     safe_path = _validate_relative_path(path)
     params = {k: v for k, v in (params or {}).items() if k != API_KEY_PARAM}
-    headers = {**(headers or {}), API_KEY_HEADER: settings.data_gov_api_key}
+    # Strip stray whitespace (e.g. a trailing newline from a secret file): an
+    # illegal header value is echoed in httpcore's DEBUG log of the failure.
+    api_key = settings.data_gov_api_key.strip()
+    headers = {**(headers or {}), API_KEY_HEADER: api_key}
     try:
         async with httpx.AsyncClient(
             base_url=API_BASE_URL,

@@ -81,3 +81,16 @@ async def test_fetch_url_drops_key_from_caller_url(scorecard_api, caplog):
     assert "api_key" not in request.url.params
     assert SECRET not in output
     assert SECRET not in caplog.text
+
+
+async def test_key_with_trailing_newline_is_stripped(
+    scorecard_api, caplog, monkeypatch
+):
+    monkeypatch.setattr(settings, "data_gov_api_key", f"{SECRET}\n")
+    scorecard_api.add("school_131496")
+
+    await call("scorecard_get_school", {"school_id": "131496"})
+
+    (request,) = scorecard_api.requests
+    assert request.headers["X-Api-Key"] == SECRET
+    assert SECRET not in caplog.text

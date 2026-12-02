@@ -98,7 +98,8 @@ then check `cf routes`.
 This repository does not include a gateway. To try the server without one, map
 a public route yourself (`cf map-route datagov-catalog-mcp app.cloud.gov
 --hostname <name>`) and then `cf restart datagov-catalog-mcp`, because the
-allowed hosts are read at start. That exposes an endpoint with no
+allowed hosts are read at start. If `MCP_ALLOWED_HOSTS` is set, add the new
+hostname to it as well, or the route answers 421. That exposes an endpoint with no
 authentication.
 
 The IBM Code Engine kits still create an application with a public address.

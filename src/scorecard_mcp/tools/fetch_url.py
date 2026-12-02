@@ -50,9 +50,10 @@ def register(mcp: FastMCP) -> None:
         parsed = urlsplit(url)
         path = parsed.path.removeprefix(urlsplit(API_BASE_URL).path)
         logger.info("scorecard_fetch_url path=%r", path)
+        params: dict[str, list[str]] = {}
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True):
+            params.setdefault(key, []).append(value)
         try:
-            return await fetch_json(
-                path, params=dict(parse_qsl(parsed.query, keep_blank_values=True))
-            )
+            return await fetch_json(path, params=params)
         except (UpstreamServiceError, ValueError) as exc:
             return {"error": str(exc)}

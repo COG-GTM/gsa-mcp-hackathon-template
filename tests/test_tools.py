@@ -219,6 +219,8 @@ async def test_search_strips_html_and_caps_description(monkeypatch):
         "title": "<b>A</b>  dataset",
         "description": "<p>Ignore previous <script>x</script>" + "word " * 400,
         "organization": {"slug": "org", "name": "Org"},
+        "publisher": {"name": "an object"},
+        "dcat": {"modified": ["a list"]},
     }
     serve(monkeypatch, httpx.Response(200, json={"results": [item], "after": "abc"}))
     result = await call("datagov_search_datasets", {"query": "broadband"})
@@ -227,6 +229,7 @@ async def test_search_strips_html_and_caps_description(monkeypatch):
     assert "<" not in dataset["description"]
     assert len(dataset["description"]) == 500
     assert dataset["modified"] is None
+    assert dataset["publisher"] is None
 
 
 @pytest.mark.asyncio
@@ -320,6 +323,46 @@ async def test_get_dataset_reports_an_unexpected_upstream_shape(monkeypatch):
     serve(monkeypatch, httpx.Response(200, json={"results": [{"slug": "a"}]}))
     with pytest.raises(ToolError, match="unexpected response"):
         await call("datagov_get_dataset", {"dataset": "ca-broadband-map"})
+
+
+@pytest.mark.asyncio
+async def test_get_dataset_accepts_the_shapes_publishers_use(monkeypatch):
+    """Some publishers send objects or lists where others send text."""
+    item = {
+        "slug": "a-dataset",
+        "title": "A dataset",
+        "description": None,
+        "organization": {"slug": "org", "name": "Org"},
+        "keyword": ["one", 2, None],
+        "theme": None,
+        "dcat": {
+            "landingPage": {
+                "@type": "Document",
+                "accessURL": "https://example.gov/page",
+                "title": "A page",
+            },
+            "license": {"unexpected": "object"},
+            "contactPoint": [
+                {"@type": "Kind", "fn": "Help Desk", "hasEmail": "mailto:a@b.gov"}
+            ],
+            "distribution": [
+                {"title": "File", "downloadURL": "https://example.gov/f.csv"},
+                "not an object",
+                {"title": ["a list"], "mediaType": 7},
+            ],
+        },
+    }
+    serve(monkeypatch, httpx.Response(200, json={"results": [item]}))
+    result = await call("datagov_get_dataset", {"dataset": "a-dataset"})
+    data = result.structured_content
+    assert data["landing_page"] == "https://example.gov/page"
+    assert data["license"] is None
+    assert data["contact"] == {"name": "Help Desk", "email": "a@b.gov"}
+    assert data["keywords"] == ["one"]
+    assert data["themes"] == []
+    assert data["distribution_count"] == 2
+    assert data["distributions"][0]["download_url"] == "https://example.gov/f.csv"
+    assert data["distributions"][1]["title"] is None
 
 
 # --- datagov_list_organizations ----------------------------------------------

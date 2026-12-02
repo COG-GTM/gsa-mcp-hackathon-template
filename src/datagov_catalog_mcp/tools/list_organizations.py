@@ -14,6 +14,7 @@ from datagov_catalog_mcp.tools._results import (
     OrganizationSummary,
     clean_text,
     make_source,
+    optional_text,
     unexpected_response,
 )
 from datagov_catalog_mcp.utils import fetch_json
@@ -24,11 +25,12 @@ MAX_OFFSET = 10_000
 
 
 def _summary(item: dict[str, Any]) -> OrganizationSummary:
+    count = item.get("dataset_count")
     return OrganizationSummary(
         slug=clean_text(item["slug"], MAX_SLUG_LENGTH),
         name=clean_text(item["name"], MAX_TITLE_CHARS),
-        organization_type=clean_text(item.get("organization_type"), MAX_TITLE_CHARS),
-        dataset_count=item.get("dataset_count"),
+        organization_type=optional_text(item.get("organization_type"), MAX_TITLE_CHARS),
+        dataset_count=count if isinstance(count, int) else None,
     )
 
 

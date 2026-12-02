@@ -16,7 +16,9 @@ from datagov_catalog_mcp.tools._results import (
     SearchResult,
     catalog_url,
     clean_text,
+    dcat_of,
     make_source,
+    optional_text,
     organization_ref,
     unexpected_response,
 )
@@ -28,16 +30,16 @@ MAX_CURSOR_LENGTH = 512
 
 
 def _summary(item: dict[str, Any]) -> DatasetSummary:
-    dcat = item.get("dcat") or {}
+    dcat = dcat_of(item)
     slug = item["slug"]
     return DatasetSummary(
         slug=slug,
         title=clean_text(item["title"], MAX_TITLE_CHARS),
         organization=organization_ref(item),
-        publisher=clean_text(item.get("publisher"), MAX_TITLE_CHARS),
-        description=clean_text(item.get("description"), MAX_SUMMARY_CHARS),
-        modified=clean_text(dcat.get("modified"), 40),
-        last_harvested=clean_text(item.get("last_harvested_date"), 40),
+        publisher=optional_text(item.get("publisher"), MAX_TITLE_CHARS),
+        description=optional_text(item.get("description"), MAX_SUMMARY_CHARS),
+        modified=optional_text(dcat.get("modified"), 40),
+        last_harvested=optional_text(item.get("last_harvested_date"), 40),
         catalog_url=catalog_url(slug),
     )
 

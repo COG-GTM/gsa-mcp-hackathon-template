@@ -20,7 +20,10 @@ from datagov_catalog_mcp.tools._results import (
     catalog_url,
     clean_list,
     clean_text,
+    dcat_of,
     make_source,
+    optional_text,
+    optional_url,
     organization_ref,
     unexpected_response,
 )
@@ -38,42 +41,47 @@ def _not_found(dataset: str) -> ToolError:
 
 def _distribution(item: dict[str, Any]) -> Distribution:
     return Distribution(
-        title=clean_text(item.get("title"), MAX_TITLE_CHARS),
-        format=clean_text(item.get("mediaType") or item.get("format"), 100),
-        download_url=clean_text(item.get("downloadURL"), MAX_URL_CHARS),
-        access_url=clean_text(item.get("accessURL"), MAX_URL_CHARS),
+        title=optional_text(item.get("title"), MAX_TITLE_CHARS),
+        format=optional_text(item.get("mediaType") or item.get("format"), 100),
+        download_url=optional_url(item.get("downloadURL"), MAX_URL_CHARS),
+        access_url=optional_url(item.get("accessURL"), MAX_URL_CHARS),
     )
 
 
 def _contact(dcat: dict[str, Any]) -> Contact | None:
     point = dcat.get("contactPoint")
-    if not point:
+    if isinstance(point, list):
+        point = point[0] if point else None
+    if not isinstance(point, dict):
         return None
-    email = clean_text(point.get("hasEmail"), MAX_TITLE_CHARS)
-    return Contact(
-        name=clean_text(point.get("fn"), MAX_TITLE_CHARS),
-        email=email.removeprefix("mailto:") if email else None,
-    )
+    name = optional_text(point.get("fn"), MAX_TITLE_CHARS)
+    email = optional_text(point.get("hasEmail"), MAX_TITLE_CHARS)
+    if not name and not email:
+        return None
+    return Contact(name=name, email=email.removeprefix("mailto:") if email else None)
 
 
 def _record(item: dict[str, Any], path: str) -> DatasetRecord:
-    dcat = item.get("dcat") or {}
-    distributions = dcat.get("distribution") or []
+    dcat = dcat_of(item)
+    distributions = dcat.get("distribution")
+    if not isinstance(distributions, list):
+        distributions = []
+    distributions = [d for d in distributions if isinstance(d, dict)]
     slug = item["slug"]
     return DatasetRecord(
         source=make_source(path),
         slug=slug,
         title=clean_text(item["title"], MAX_TITLE_CHARS),
-        description=clean_text(item.get("description"), MAX_DESCRIPTION_CHARS),
+        description=optional_text(item.get("description"), MAX_DESCRIPTION_CHARS),
         organization=organization_ref(item),
-        publisher=clean_text(item.get("publisher"), MAX_TITLE_CHARS),
-        identifier=clean_text(item.get("identifier"), MAX_URL_CHARS),
-        access_level=clean_text(item.get("access_level"), 100),
-        license=clean_text(dcat.get("license"), MAX_URL_CHARS),
-        landing_page=clean_text(dcat.get("landingPage"), MAX_URL_CHARS),
-        issued=clean_text(dcat.get("issued"), 40),
-        modified=clean_text(dcat.get("modified"), 40),
-        last_harvested=clean_text(item.get("last_harvested_date"), 40),
+        publisher=optional_text(item.get("publisher"), MAX_TITLE_CHARS),
+        identifier=optional_text(item.get("identifier"), MAX_URL_CHARS),
+        access_level=optional_text(item.get("access_level"), 100),
+        license=optional_url(dcat.get("license"), MAX_URL_CHARS),
+        landing_page=optional_url(dcat.get("landingPage"), MAX_URL_CHARS),
+        issued=optional_text(dcat.get("issued"), 40),
+        modified=optional_text(dcat.get("modified"), 40),
+        last_harvested=optional_text(item.get("last_harvested_date"), 40),
         keywords=clean_list(item.get("keyword")),
         themes=clean_list(item.get("theme")),
         contact=_contact(dcat),

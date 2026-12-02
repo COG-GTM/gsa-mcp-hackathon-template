@@ -183,22 +183,39 @@ def clean_text(value: Any, max_chars: int) -> str | None:
     return text
 
 
+def optional_text(value: Any, max_chars: int) -> str | None:
+    """Clean an optional field. Publishers vary its type, so non-text is None."""
+    return clean_text(value, max_chars) if isinstance(value, str) else None
+
+
+def optional_url(value: Any, max_chars: int) -> str | None:
+    """Clean an optional link, given as text or as an object with `accessURL`."""
+    if isinstance(value, dict):
+        value = value.get("accessURL")
+    return optional_text(value, max_chars)
+
+
 def clean_list(values: Any) -> list[str]:
-    if values is None:
-        return []
     if not isinstance(values, list):
-        raise TypeError("expected a list")
-    cleaned = (clean_text(v, MAX_TITLE_CHARS) for v in values[:MAX_LIST_ITEMS])
+        return []
+    cleaned = (optional_text(v, MAX_TITLE_CHARS) for v in values[:MAX_LIST_ITEMS])
     return [v for v in cleaned if v]
 
 
 def organization_ref(item: dict[str, Any]) -> OrganizationRef:
-    org = item.get("organization") or {}
+    org = item.get("organization")
+    if not isinstance(org, dict):
+        org = {}
     return OrganizationRef(
-        slug=clean_text(org.get("slug"), MAX_SLUG_LENGTH),
-        name=clean_text(org.get("name"), MAX_TITLE_CHARS),
-        organization_type=clean_text(org.get("organization_type"), MAX_TITLE_CHARS),
+        slug=optional_text(org.get("slug"), MAX_SLUG_LENGTH),
+        name=optional_text(org.get("name"), MAX_TITLE_CHARS),
+        organization_type=optional_text(org.get("organization_type"), MAX_TITLE_CHARS),
     )
+
+
+def dcat_of(item: dict[str, Any]) -> dict[str, Any]:
+    dcat = item.get("dcat")
+    return dcat if isinstance(dcat, dict) else {}
 
 
 def unexpected_response() -> UpstreamServiceError:
